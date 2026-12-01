@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Informatika XII - Pengelolaan Data | SMA Khalifah Boarding School</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    
+    <!-- html2pdf.js untuk Unduh Sertifikat PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-green: #15D8B3;
+            --primary-green-dark: #0fb898;
+            --support-blue: #49A4BB;
+            --accent-navy: #2E6FA0;
+            --accent-navy-dark: #1d4e73;
+            --bg-light: #F4F9FA;
+            --card-light: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --tosca-soft: rgba(21, 216, 179, 0.14);
+            --border-soft: rgba(46, 111, 160, 0.14);
+            --shadow-canva: 0 12px 32px -6px rgba(46, 111, 160, 0.12), 0 4px 12px -2px rgba(21, 216, 179, 0.08);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-light: #0B1320;
+            --card-light: #131F33;
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --tosca-soft: rgba(21, 216, 179, 0.16);
+            --border-soft: rgba(73, 164, 187, 0.22);
+            --shadow-canva: 0 12px 32px -6px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Background Dekoratif Ala Canva */
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(75px);
+            opacity: 0.28;
+            animation: floatBlob 16s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 380px;
+            height: 380px;
+            background: var(--primary-green);
+            top: -100px;
+            left: -80px;
+        }
+
+        .blob-2 {
+            width: 420px;
+            height: 420px;
+            background: var(--support-blue);
+            bottom: -120px;
+            right: -90px;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 280px;
+            height: 280px;
+            background: var(--accent-navy);
+            top: 40%;
+            left: 55%;
+            opacity: 0.16;
+            animation-delay: -10s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 25px) scale(1.08); }
+        }
+
+        /* Header & Navbar */
+        .app-header {
+            background: var(--card-light);
+            border-bottom: 2px solid var(--border-soft);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary-green), var(--support-blue), var(--accent-navy));
+            color: #fff;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 6px 15px rgba(21, 216, 179, 0.35);
+        }
+
+        .progress-pill-wrapper {
+            background: rgba(73, 164, 187, 0.12);
+            border: 1px solid var(--border-soft);
+            border-radius: 50px;
+            padding: 6px 14px;
+            min-width: 170px;
+        }
+
+        .progress-custom {
+            height: 8px;
+            border-radius: 10px;
+            background-color: rgba(46, 111, 160, 0.15);
+            overflow: hidden;
+        }
+
+        .progress-custom .progress-bar {
+            background: linear-gradient(90deg, var(--primary-green), var(--support-blue), var(--accent-navy));
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Tombol Interaktif */
+        .btn-canva-primary {
+            background: linear-gradient(135deg, var(--primary-green), var(--support-blue));
+            color: #082f28;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 20px;
+            box-shadow: 0 6px 18px rgba(21, 216, 179, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .btn-canva-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(21, 216, 179, 0.45);
+            color: #05201b;
+        }
+
+        .btn-canva-accent {
+            background: linear-gradient(135deg, var(--support-blue), var(--accent-navy));
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 20px;
+            box-shadow: 0 6px 18px rgba(46, 111, 160, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .btn-canva-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(46, 111, 160, 0.45);
+            color: #ffffff;
+        }
+
+        .btn-icon-header {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-soft);
+            background: var(--card-light);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon-header:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+            color: var(--accent-navy);
+        }
+
+        .btn-icon-header.active-audio {
+            background: var(--tosca-soft);
+            border-color: var(--primary-green);
+            color: var(--primary-green-dark);
+        }
+
+        /* Hero Banner Canva Style */
+        .hero-canva {
+            background: linear-gradient(135deg, var(--accent-navy) 0%, var(--support-blue) 55%, var(--primary-green) 100%);
+            border-radius: 26px;
+            padding: 2rem;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 18px 40px -10px rgba(46, 111, 160, 0.38);
+        }
+
+        .hero-canva::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            top: -80px;
+            right: -60px;
+            pointer-events: none;
+        }
+
+        /* Kartu Menu Utama */
+        .menu-card {
+            background: var(--card-light);
+            border: 2px solid var(--border-soft);
+            border-radius: 22px;
+            padding: 1.4rem;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-canva);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            border-color: var(--primary-green);
+            box-shadow: 0 18px 36px -8px rgba(21, 216, 179, 0.28);
+        }
+
+        .menu-card.completed {
+            border-color: var(--primary-green);
+        }
+
+        .menu-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-card:hover .menu-icon-box {
+            transform: rotate(-6deg) scale(1.08);
+        }
+
+        .status-chip {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Transisi Halaman */
+        .page-section {
+            display: none;
+            animation: slideFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Kartu Konten Umum */
+        .content-card {
+            background: var(--card-light);
+            border: 1px solid var(--border-soft);
+            border-radius: 24px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-canva);
+        }
+
+        /* Kotak Tosca Khusus (Tahukah Kamu, Fakta Menarik, Info Penting) */
+        .tosca-callout {
+            background: linear-gradient(135deg, rgba(21, 216, 179, 0.22), rgba(73, 164, 187, 0.16));
+            border-left: 6px solid var(--primary-green);
+            border-top: 1px solid rgba(21, 216, 179, 0.35);
+            border-right: 1px solid rgba(21, 216, 179, 0.35);
+            border-bottom: 1px solid rgba(21, 216, 179, 0.35);
+            border-radius: 18px;
+            padding: 1.25rem 1.4rem;
+            position: relative;
+        }
+
+        .tosca-badge {
+            background: var(--primary-green);
+            color: #06372e;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        /* Code Block ala Google Colab */
+        .colab-box {
+            background: #161B22;
+            color: #E6EDF3;
+            border-radius: 18px;
+            border: 1px solid #30363D;
+            overflow: hidden;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .colab-header {
+            background: #21262D;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #30363D;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .colab-body {
+            padding: 16px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        .colab-output {
+            background: #0D1117;
+            border-top: 1px dashed #30363D;
+            padding: 14px 16px;
+            font-size: 0.84rem;
+            color: #15D8B3;
+        }
+
+        /* Pilihan Jawaban Kuis */
+        .quiz-option {
+            border: 2px solid var(--border-soft);
+            background: var(--card-light);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 500;
+        }
+
+        .quiz-option:hover:not(.disabled) {
+            border-color: var(--support-blue);
+            background: rgba(73, 164, 187, 0.08);
+            transform: translateX(4px);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--accent-navy);
+            background: rgba(46, 111, 160, 0.12);
+        }
+
+        .quiz-option.correct {
+            border-color: #10B981;
+            background: rgba(16, 185, 129, 0.16);
+        }
+
+        .quiz-option.wrong {
+            border-color: #EF4444;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .option-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(46, 111, 160, 0.12);
+            color: var(--accent-navy);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        [data-bs-theme="dark"] .option-letter {
+            color: var(--primary-green);
+            background: rgba(21, 216, 179, 0.15);
+        }
+
+        /* Drag & Drop / Tap Simulasi */
+        .draggable-chip {
+            background: linear-gradient(135deg, var(--accent-navy), var(--support-blue));
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 6px 14px rgba(46, 111, 160, 0.25);
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .draggable-chip:hover {
+            transform: scale(1.02);
+        }
+
+        .draggable-chip.selected-touch {
+            border-color: #FACC15;
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
+        }
+
+        .drop-zone-box {
+            min-height: 210px;
+            border: 2.5px dashed var(--support-blue);
+            border-radius: 20px;
+            padding: 16px;
+            background: rgba(73, 164, 187, 0.06);
+            transition: all 0.25s ease;
+        }
+
+        .drop-zone-box.drag-over {
+            background: rgba(21, 216, 179, 0.18);
+            border-color: var(--primary-green);
+            transform: scale(1.01);
+        }
+
+        /* Sertifikat Elegan (Jingga, Ungu Muda, Biru Tua) */
+        .certificate-wrapper {
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .certificate-canvas {
+            width: 100%;
+            max-width: 920px;
+            min-height: 620px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #FFFDFB 0%, #F8F5FF 50%, #F0F7FF 100%);
+            color: #1E293B;
+            border-radius: 20px;
+            position: relative;
+            padding: 42px 48px;
+            box-shadow: 0 20px 50px rgba(30, 58, 138, 0.22);
+            border: 10px solid #1E3A8A;
+            overflow: hidden;
+        }
+
+        .cert-inner-border {
+            position: absolute;
+            inset: 12px;
+            border: 2.5px solid #F97316;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .cert-corner-tl {
+            position: absolute;
+            top: -55px;
+            left: -55px;
+            width: 210px;
+            height: 210px;
+            background: linear-gradient(135deg, #F97316, #FB923C);
+            border-radius: 0 0 180px 0;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .cert-corner-tr {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 190px;
+            height: 190px;
+            background: linear-gradient(225deg, #C084FC, #A855F7);
+            border-radius: 0 0 0 180px;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .cert-corner-bl {
+            position: absolute;
+            bottom: -45px;
+            left: -45px;
+            width: 195px;
+            height: 195px;
+            background: linear-gradient(45deg, #1E3A8A, #2E6FA0);
+            border-radius: 0 180px 0 0;
+            opacity: 0.92;
+            pointer-events: none;
+        }
+
+        .cert-corner-br {
+            position: absolute;
+            bottom: -55px;
+            right: -55px;
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(315deg, #F97316 10%, #C084FC 90%);
+            border-radius: 180px 0 0 0;
+            opacity: 0.88;
+            pointer-events: none;
+        }
+
+        .cert-student-name {
+            font-size: 2.15rem;
+            font-weight: 800;
+            color: #1E3A8A;
+            border-bottom: 3px solid #F97316;
+            display: inline-block;
+            padding: 0 28px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .cert-seal {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #F97316, #A855F7, #1E3A8A);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.72rem;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+            border: 3px dashed #FFF;
+            margin: 0 auto;
+        }
+
+        /* Badge Digital */
+        .badge-item {
+            border-radius: 18px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid var(--border-soft);
+            background: var(--card-light);
+            transition: all 0.3s ease;
+        }
+
+        .badge-item.locked {
+            opacity: 0.45;
+            filter: grayscale(100%);
+        }
+
+        .badge-item.unlocked {
+            border-color: var(--primary-green);
+            box-shadow: 0 8px 20px rgba(21, 216, 179, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* Print Media Query untuk Cetak Sertifikat Langsung */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible;
+            }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+                box-shadow: none;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .certificate-canvas {
+                padding: 28px 20px;
+                min-height: auto;
+            }
+            .cert-student-name {
+                font-size: 1.5rem;
+            }
+            .hero-canva {
+                padding: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar Belakang Dekoratif -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- HEADER PROFESIONAL -->
+    <header class="app-header py-2 px-3 px-lg-4">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <!-- Brand & Judul -->
+            <div class="d-flex align-items-center gap-3 cursor-pointer" onclick="navigateTo('home')" style="cursor:pointer;">
+                <div class="brand-badge">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill" style="background: var(--primary-green); color:#06372e; font-weight:800;">INFORMATIKA XII</span>
+                        <span class="small text-muted d-none d-sm-inline">Deep Learning MPI</span>
+                    </div>
+                    <h1 class="h6 mb-0 fw-bold">Analisis Data: Pengelolaan Data</h1>
+                </div>
+            </div>
+
+            <!-- Kontrol & Progress -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Identitas Singkat -->
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#studentModal">
+                    <i class="bi bi-person-circle text-info"></i>
+                    <span id="headerStudentName">Peserta Didik</span>
+                </button>
+
+                <!-- Progress Bar -->
+                <div class="progress-pill-wrapper">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold" style="font-size:0.72rem;">Progress Belajar</span>
+                        <span class="small fw-extrabold text-primary" id="globalProgressText" style="font-size:0.75rem;">0%</span>
+                    </div>
+                    <div class="progress progress-custom">
+                        <div class="progress-bar" id="globalProgressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Tombol Home -->
+                <button class="btn-icon-header" onclick="navigateTo('home')" title="Beranda / Menu Utama">
+                    <i class="bi bi-house-door-fill"></i>
+                </button>
+
+                <!-- Tombol Musik Latar -->
+                <button class="btn-icon-header" id="btnMusicToggle" onclick="toggleBackgroundMusic()" title="Musik Latar ON/OFF">
+                    <i class="bi bi-volume-mute-fill" id="musicIcon"></i>
+                </button>
+
+                <!-- Tombol Mode Terang/Gelap -->
+                <button class="btn-icon-header" id="btnThemeToggle" onclick="toggleTheme()" title="Mode Terang / Gelap">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                </button>
+
+                <!-- Tombol Reset Progress -->
+                <button class="btn-icon-header text-danger" data-bs-toggle="modal" data-bs-target="#resetModal" title="Ulangi Materi / Reset Progress">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="container my-4 flex-grow-1">
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 0: MENU UTAMA (BERANDA) -->
+        <!-- ========================================================= -->
+        <section id="page-home" class="page-section active">
+            <!-- Hero Banner -->
+            <div class="hero-canva mb-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge bg-white text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
+                            🚀 SMA KHALIFAH BOARDING SCHOOL • KELAS XII - RASUNA SAID
+                        </span>
+                        <h2 class="display-6 fw-extrabold mb-2">Jelajahi Dunia Data & Machine Learning dengan Python!</h2>
+                        <p class="lead mb-3 opacity-90 fs-6">
+                            Pelajari bagaimana komputer mengenali pola secara mandiri melalui <strong>Supervised Learning</strong>, <strong>Unsupervised Learning</strong>, dan praktik langsung mengelola data menggunakan <strong>Google Colab</strong>.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <button class="btn btn-light fw-bold rounded-pill px-4 py-2 shadow-sm text-dark" onclick="navigateTo('apersepsi')">
+                                <i class="bi bi-play-circle-fill text-success me-1"></i> Mulai Belajar Sekarang
+                            </button>
+                            <button class="btn btn-outline-light fw-semibold rounded-pill px-3 py-2" data-bs-toggle="modal" data-bs-target="#studentModal">
+                                <i class="bi bi-pencil-square me-1"></i> Atur Nama Siswa
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center">
+                        <!-- Ilustrasi SVG Modern Data & AI -->
+                        <svg viewBox="0 0 320 220" class="w-100" style="max-width: 280px; filter: drop-shadow(0 12px 20px rgba(0,0,0,0.2));">
+                            <rect x="20" y="20" width="280" height="180" rx="22" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                            <circle cx="80" cy="80" r="24" fill="#15D8B3"/>
+                            <circle cx="80" cy="145" r="20" fill="#FACC15"/>
+                            <circle cx="165" cy="65" r="22" fill="#FFFFFF"/>
+                            <circle cx="165" cy="115" r="22" fill="#49A4BB"/>
+                            <circle cx="165" cy="165" r="22" fill="#15D8B3"/>
+                            <circle cx="250" cy="112" r="28" fill="#FFFFFF"/>
+                            <!-- Garis Jaringan Neural -->
+                            <line x1="104" y1="80" x2="143" y2="65" stroke="#fff" stroke-width="3" opacity="0.8"/>
+                            <line x1="104" y1="80" x2="143" y2="115" stroke="#fff" stroke-width="3" opacity="0.8"/>
+                            <line x1="100" y1="145" x2="143" y2="115" stroke="#fff" stroke-width="3" opacity="0.8"/>
+                            <line x1="100" y1="145" x2="143" y2="165" stroke="#fff" stroke-width="3" opacity="0.8"/>
+                            <line x1="187" y1="65" x2="222" y2="112" stroke="#15D8B3" stroke-width="4"/>
+                            <line x1="187" y1="115" x2="222" y2="112" stroke="#15D8B3" stroke-width="4"/>
+                            <line x1="187" y1="165" x2="222" y2="112" stroke="#15D8B3" stroke-width="4"/>
+                            <text x="250" y="118" text-anchor="middle" fill="#2E6FA0" font-weight="800" font-size="14">AI</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Penghargaan / Badge Digital -->
+            <div class="content-card mb-4 py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h3 class="h6 fw-bold mb-0"><i class="bi bi-award-fill text-warning me-2"></i>Koleksi Badge & Penghargaan Digitalmu</h3>
+                    <span class="small text-muted">Selesaikan setiap aktivitas untuk membuka semua lencana!</span>
+                </div>
+                <div class="row g-2" id="badgeContainer">
+                    <!-- Diisi lewat JS -->
+                </div>
+            </div>
+
+            <!-- 8 Kartu Menu Utama -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="h5 fw-bold mb-0">🧭 Peta Belajar Interaktif</h3>
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2">8 Tahap Pembelajaran Mendalam</span>
+            </div>
+
+            <div class="row g-3 g-md-4">
+                <!-- 1. Apersepsi -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-apersepsi" onclick="navigateTo('apersepsi')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-apersepsi">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(21, 216, 179, 0.18); color: #0e9f83;">
+                            📌
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">1. Apersepsi</h4>
+                        <p class="small text-muted mb-0">Pemantik rasa ingin tahu tentang kecerdasan data di sekitar kita.</p>
+                    </div>
+                </div>
+
+                <!-- 2. Asesmen Awal -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-diagnostik" onclick="navigateTo('diagnostik')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-diagnostik">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(73, 164, 187, 0.18); color: #2E6FA0;">
+                            🎯
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">2. Asesmen Awal</h4>
+                        <p class="small text-muted mb-0">5 soal diagnostik untuk memetakan pemahaman awalmu.</p>
+                    </div>
+                </div>
+
+                <!-- 3. Materi Pembelajaran -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-materi" onclick="navigateTo('materi')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-materi">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(46, 111, 160, 0.18); color: #2E6FA0;">
+                            📚
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">3. Materi Pembelajaran</h4>
+                        <p class="small text-muted mb-0">Supervised, Unsupervised Learning & Python di Google Colab.</p>
+                    </div>
+                </div>
+
+                <!-- 4. Simulasi / Aktivitas -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-simulasi" onclick="navigateTo('simulasi')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-simulasi">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(21, 216, 179, 0.22); color: #0d8a72;">
+                            🧩
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">4. Simulasi / Aktivitas</h4>
+                        <p class="small text-muted mb-0">Drag & Drop studi kasus ML & susun kode Python Colab.</p>
+                    </div>
+                </div>
+
+                <!-- 5. Kuis / Games -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-kuis" onclick="navigateTo('kuis')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-kuis">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(245, 158, 11, 0.18); color: #d97706;">
+                            🎮
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">5. Kuis / Games</h4>
+                        <p class="small text-muted mb-0">10 soal HOTS berwaktu lengkap dengan pembahasan cerdas.</p>
+                    </div>
+                </div>
+
+                <!-- 6. Asesmen Akhir -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-asesmen" onclick="navigateTo('asesmen')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-asesmen">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(168, 85, 247, 0.18); color: #7e22ce;">
+                            🏆
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">6. Asesmen Akhir</h4>
+                        <p class="small text-muted mb-0">Evaluasi akhir 10 soal untuk menentukan nilai & predikatmu.</p>
+                    </div>
+                </div>
+
+                <!-- 7. Refleksi -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-refleksi" onclick="navigateTo('refleksi')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-refleksi">Belum</span>
+                        <div class="menu-icon-box" style="background: rgba(73, 164, 187, 0.2); color: #2E6FA0;">
+                            💭
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">7. Refleksi</h4>
+                        <p class="small text-muted mb-0">Tuliskan pemahaman, hal menarik, dan rencana belajarmu.</p>
+                    </div>
+                </div>
+
+                <!-- 8. Sertifikat Hasil Belajar -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="menu-card" id="card-menu-sertifikat" onclick="navigateTo('sertifikat')">
+                        <span class="status-chip bg-secondary-subtle text-secondary" id="status-sertifikat">Belum</span>
+                        <div class="menu-icon-box" style="background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(168,85,247,0.2)); color: #ea580c;">
+                            🎓
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">8. Sertifikat Belajar</h4>
+                        <p class="small text-muted mb-0">Unduh PDF & cetak sertifikat resmi kelulusan belajarmu.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 1: APERSEPSI -->
+        <!-- ========================================================= -->
+        <section id="page-apersepsi" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: var(--primary-green); color:#06372e;">TAHAP 1 • APERSEPSI</span>
+                        <h2 class="h4 fw-bold mb-0">📌 Mengapa Aplikasi Tahu Apa yang Kamu Suka?</h2>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="navigateTo('home')">
+                        <i class="bi bi-grid-fill me-1"></i> Menu Utama
+                    </button>
+                </div>
+
+                <div class="row g-4 align-items-center mb-4">
+                    <!-- Gambar Pemantik & Narasi -->
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 border" style="background: rgba(73, 164, 187, 0.08);">
+                            <!-- Ilustrasi SVG Pemantik -->
+                            <svg viewBox="0 0 460 240" class="w-100 rounded-3 mb-3">
+                                <defs>
+                                    <linearGradient id="gradCard" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#2E6FA0"/>
+                                        <stop offset="50%" stop-color="#49A4BB"/>
+                                        <stop offset="100%" stop-color="#15D8B3"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="460" height="240" rx="18" fill="url(#gradCard)"/>
+                                <!-- Smartphone Mockup -->
+                                <rect x="40" y="25" width="120" height="190" rx="18" fill="#0F172A" stroke="#fff" stroke-width="3"/>
+                                <rect x="52" y="45" width="96" height="55" rx="8" fill="#15D8B3"/>
+                                <polygon points="92,62 92,84 112,73" fill="#0F172A"/>
+                                <rect x="52" y="110" width="96" height="14" rx="4" fill="#334155"/>
+                                <rect x="52" y="132" width="72" height="14" rx="4" fill="#334155"/>
+                                <rect x="52" y="160" width="96" height="36" rx="8" fill="#49A4BB"/>
+                                <text x="100" y="182" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Rekomendasi 99%</text>
+                                
+                                <!-- Panah Data -->
+                                <path d="M175 120 L235 120" stroke="#FFF" stroke-width="4" stroke-dasharray="8 6"/>
+                                <polygon points="235,112 252,120 235,128" fill="#FFF"/>
+
+                                <!-- Cluster Data -->
+                                <rect x="265" y="35" width="160" height="170" rx="16" fill="rgba(255,255,255,0.92)"/>
+                                <text x="345" y="60" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="bold">Pola Data Pengguna</text>
+                                <circle cx="305" cy="95" r="10" fill="#15D8B3"/>
+                                <circle cx="322" cy="110" r="10" fill="#15D8B3"/>
+                                <circle cx="298" cy="118" r="10" fill="#15D8B3"/>
+                                <circle cx="385" cy="145" r="10" fill="#2E6FA0"/>
+                                <circle cx="368" cy="162" r="10" fill="#2E6FA0"/>
+                                <circle cx="395" cy="168" r="10" fill="#2E6FA0"/>
+                                <text x="345" y="192" text-anchor="middle" fill="#64748B" font-size="10">Mesin Belajar Tanpa Diprogram Satu-Satu!</text>
+                            </svg>
+
+                            <div class="p-3 rounded-3 bg-body border">
+                                <h4 class="h6 fw-bold text-primary"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Cerita Pemantik:</h4>
+                                <p class="small mb-0">
+                                    Bayangkan pagi ini kamu membuka YouTube, TikTok, atau Spotify. Baru saja kamu menonton 2 video tentang <em>coding Python</em> dan <em>robotika</em>, tiba-tiba berandamu langsung dipenuhi rekomendasi tutorial AI, kompetisi sains, dan gadget terbaru! Sementara itu, teman sebangkumu yang suka memasak mendapat beranda yang 100% berbeda.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Video Pemantik (Bisa Diganti URL YouTube) -->
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 border bg-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small"><i class="bi bi-youtube text-danger me-1"></i> Video Pemantik Eksplorasi Data</span>
+                                <button class="btn btn-xs btn-outline-primary rounded-pill py-0 px-2 small" onclick="toggleVideoInput()">
+                                    <i class="bi bi-link-45deg"></i> Ganti Link Video
+                                </button>
+                            </div>
+                            <div id="customVideoInputBox" class="input-group input-group-sm mb-2 d-none">
+                                <input type="text" id="youtubeUrlInput" class="form-control" placeholder="Tempel link YouTube (contoh: https://www.youtube.com/watch?v=...)">
+                                <button class="btn btn-primary" onclick="updateYoutubeVideo()">Terapkan</button>
+                            </div>
+                            <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm">
+                                <iframe id="apersepsiVideoFrame" src="https://www.youtube.com/embed/ukzFI9rgwfU" title="Video Pemantik Machine Learning & Analisis Data" allowfullscreen></iframe>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">
+                                <i class="bi bi-info-circle me-1"></i> Amati bagaimana data mentah diubah menjadi keputusan cerdas oleh sistem komputer.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pertanyaan Pemantik Interaktif -->
+                <div class="tosca-callout mb-4">
+                    <span class="tosca-badge"><i class="bi bi-chat-dots-fill"></i> PERTANYAAN PEMANTIK (DISKUSI & EKSPLORASI)</span>
+                    <p class="fw-semibold mb-3">Jangan khawatir salah! Tuliskan dugaan awalmu berdasarkan pengalaman sehari-hari:</p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">1. Apa yang akan terjadi jika sebuah aplikasi e-commerce atau media sosial tidak memiliki kemampuan mengelola dan mempelajari data penggunanya?</label>
+                            <textarea id="apersepsiAns1" class="form-control rounded-3" rows="3" placeholder="Ketik pendapat awalmu di sini..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">2. Apa pendapatmu tentang bagaimana komputer bisa membedakan email 'Spam' dan 'Penting', atau mengelompokkan pembeli tanpa diberi contoh label sebelumnya?</label>
+                            <textarea id="apersepsiAns2" class="form-control rounded-3" rows="3" placeholder="Tuliskan hipotesis atau dugaanmu..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="small text-muted" id="apersepsiSavedStatus">Catatan otomatis tersimpan saat kamu klik Simpan & Lanjutkan.</span>
+                        <button class="btn btn-canva-primary btn-sm" onclick="saveApersepsi()">
+                            <i class="bi bi-check2-circle me-1"></i> Simpan Pemikiran Awal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('home')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous (Home)
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="completeSection('apersepsi'); navigateTo('diagnostik')">
+                        Next: Asesmen Awal <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 2: ASESMEN AWAL (DIAGNOSTIK) -->
+        <!-- ========================================================= -->
+        <section id="page-diagnostik" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: var(--support-blue); color:#fff;">TAHAP 2 • ASESMEN AWAL</span>
+                        <h2 class="h4 fw-bold mb-0">🎯 Cek Kesiapan & Pengetahuan Awal</h2>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary-emphasis fs-6 px-3 py-2 rounded-pill">
+                        Skor Diagnostik: <strong id="diagScoreBadge">0</strong>/100
+                    </span>
+                </div>
+                <p class="text-muted small mb-4">Jawab 5 pertanyaan singkat berikut untuk mengetahui titik awal pemahamanmu. Setiap jawaban langsung memberikan umpan balik otomatis!</p>
+
+                <div id="diagnostikContainer">
+                    <!-- Diisi via JS -->
+                </div>
+
+                <div id="diagSummaryBox" class="alert alert-info rounded-4 d-none mt-3">
+                    <h5 class="fw-bold mb-1"><i class="bi bi-stars me-1"></i> Hasil Pemetaan Awalmu!</h5>
+                    <p class="mb-0 small" id="diagSummaryText"></p>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('apersepsi')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('materi')">
+                        Next: Materi Pembelajaran <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 3: MATERI PEMBELAJARAN -->
+        <!-- ========================================================= -->
+        <section id="page-materi" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: var(--accent-navy); color:#fff;">TAHAP 3 • MATERI PEMBELAJARAN</span>
+                        <h2 class="h4 fw-bold mb-0">📚 Pengelolaan Data & Machine Learning dengan Python</h2>
+                    </div>
+                    <button class="btn btn-sm btn-success rounded-pill px-3" onclick="completeSection('materi'); showToast('Materi ditandai telah dipelajari! ✅')">
+                        <i class="bi bi-check-circle-fill me-1"></i> Tandai Selesai Baca
+                    </button>
+                </div>
+
+                <!-- Sub-Navigasi Materi (Tabs Modern) -->
+                <ul class="nav nav-pills gap-2 mb-4 p-2 rounded-4 border" style="background: rgba(73,164,187,0.08);" id="materiTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tab-pengantar" type="button">1. Konsep & Alur Data</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tab-supervised" type="button">2. Supervised Learning</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tab-unsupervised" type="button">3. Unsupervised Learning</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tab-colab" type="button">4. Praktik Google Colab (Python)</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- TAB 1: PENGANTAR & INFOGRAFIS -->
+                    <div class="tab-pane fade show active" id="tab-pengantar">
+                        <div class="row g-4 align-items-center mb-4">
+                            <div class="col-lg-7">
+                                <h3 class="h5 fw-bold text-primary">Apa itu Pengelolaan Data dalam Analisis Data?</h3>
+                                <p>
+                                    <strong>Pengelolaan Data (Data Management & Modeling)</strong> adalah proses mengumpulkan, membersihkan (<em>preprocessing</em>), menganalisis, hingga melatih model kecerdasan buatan (<em>Machine Learning</em>) agar komputer dapat menemukan pola dan membuat prediksi dari kumpulan data.
+                                </p>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <div class="fw-bold text-success mb-1"><i class="bi bi-1-circle-fill me-1"></i> Data Terstruktur</div>
+                                            <p class="small text-muted mb-0">Data rapi berbentuk tabel baris & kolom (CSV, Excel, SQL), seperti data nilai siswa atau transaksi.</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <div class="fw-bold text-info mb-1"><i class="bi bi-2-circle-fill me-1"></i> Data Tidak Terstruktur</div>
+                                            <p class="small text-muted mb-0">Data bebas seperti gambar, teks komentar media sosial, rekaman suara, dan video.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Diagram Alur Pipeline Data (SVG) -->
+                            <div class="col-lg-5">
+                                <div class="p-3 rounded-4 border bg-body text-center">
+                                    <h6 class="fw-bold small mb-2">Diagram Alur Pengelolaan Data (Data Science Pipeline)</h6>
+                                    <svg viewBox="0 0 340 250" class="w-100">
+                                        <rect x="60" y="10" width="220" height="36" rx="10" fill="#2E6FA0"/>
+                                        <text x="170" y="33" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">1. Pengumpulan Data (Dataset)</text>
+                                        <path d="M170 46 L170 62" stroke="#49A4BB" stroke-width="3"/>
+                                        
+                                        <rect x="60" y="62" width="220" height="36" rx="10" fill="#49A4BB"/>
+                                        <text x="170" y="85" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">2. Pembersihan Data (Preprocessing)</text>
+                                        <path d="M170 98 L170 114" stroke="#49A4BB" stroke-width="3"/>
+
+                                        <rect x="60" y="114" width="220" height="36" rx="10" fill="#15D8B3"/>
+                                        <text x="170" y="137" text-anchor="middle" fill="#06372e" font-size="12" font-weight="bold">3. Pelatihan Model (ML Algorithm)</text>
+                                        <path d="M170 150 L170 166" stroke="#49A4BB" stroke-width="3"/>
+
+                                        <rect x="60" y="166" width="220" height="36" rx="10" fill="#2E6FA0"/>
+                                        <text x="170" y="189" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">4. Evaluasi & Visualisasi Hasil</text>
+                                        
+                                        <text x="170" y="228" text-anchor="middle" fill="#64748B" font-size="11" font-style="italic">"Garbage In, Garbage Out — Kualitas data menentukan akurasi!"</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Tosca: Tahukah Kamu? -->
+                        <div class="tosca-callout">
+                            <span class="tosca-badge"><i class="bi bi-sparkles"></i> TAHUKAH KAMU?</span>
+                            <p class="mb-0 small">
+                                Sekitar <strong>70% hingga 80% waktu</strong> seorang <em>Data Scientist</em> dihabiskan bukan untuk membuat rumus rumit, melainkan untuk <strong>membersihkan dan merapikan data</strong> (menghapus data kosong, duplikat, atau salah ketik) sebelum dimasukkan ke algoritma Python!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: SUPERVISED LEARNING -->
+                    <div class="tab-pane fade" id="tab-supervised">
+                        <div class="row g-4 mb-4">
+                            <div class="col-lg-7">
+                                <span class="badge bg-success-subtle text-success-emphasis mb-2">BELAJAR DENGAN GURU / LABEL</span>
+                                <h3 class="h5 fw-bold">Supervised Learning (Pembelajaran Terawasi)</h3>
+                                <p>
+                                    <strong>Supervised Learning</strong> adalah metode pelatihan model menggunakan <strong>data berlabel (labeled data)</strong>. Artinya, data latih sudah memiliki pasangan <em>Input (Fitur / X)</em> dan <em>Output jawaban yang benar (Target / Y)</em>.
+                                </p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <h5 class="h6 fw-bold text-primary">🅰️ Klasifikasi (Classification)</h5>
+                                            <p class="small text-muted mb-2">Memprediksi <strong>kategori / kelas diskrit</strong>.</p>
+                                            <ul class="small mb-0 ps-3">
+                                                <li>Deteksi email: <em>Spam</em> atau <em>Bukan Spam</em></li>
+                                                <li>Status kelulusan: <em>Lulus</em> atau <em>Remedial</em></li>
+                                                <li>Algoritma: <em>Decision Tree, KNN, Logistic Regression</em></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <h5 class="h6 fw-bold text-success">📈 Regresi (Regression)</h5>
+                                            <p class="small text-muted mb-2">Memprediksi <strong>nilai angka kontinu</strong>.</p>
+                                            <ul class="small mb-0 ps-3">
+                                                <li>Prediksi harga rumah berdasarkan luas tanah</li>
+                                                <li>Perkiraan suhu udara esok hari (°C)</li>
+                                                <li>Algoritma: <em>Linear Regression, Random Forest</em></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Infografis Supervised Learning -->
+                            <div class="col-lg-5">
+                                <div class="p-3 rounded-4 border bg-body">
+                                    <h6 class="fw-bold small text-center mb-2">Ilustrasi Cara Kerja Supervised Learning</h6>
+                                    <svg viewBox="0 0 340 220" class="w-100">
+                                        <rect x="15" y="15" width="135" height="85" rx="12" fill="rgba(21,216,179,0.16)" stroke="#15D8B3" stroke-width="2"/>
+                                        <text x="82" y="38" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="bold">Data Latih Berlabel</text>
+                                        <text x="82" y="58" text-anchor="middle" fill="#334155" font-size="10">🍎 Warna Merah → Apel</text>
+                                        <text x="82" y="76" text-anchor="middle" fill="#334155" font-size="10">🍌 Kuning Panjang → Pisang</text>
+
+                                        <path d="M150 58 L185 58" stroke="#2E6FA0" stroke-width="3"/>
+                                        <rect x="185" y="30" width="140" height="55" rx="12" fill="#2E6FA0"/>
+                                        <text x="255" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Model ML Dilatih</text>
+                                        <text x="255" y="70" text-anchor="middle" fill="#bae6fd" font-size="9.5">(Mempelajari Pola Fitur)</text>
+
+                                        <path d="M255 85 L255 120" stroke="#2E6FA0" stroke-width="3"/>
+
+                                        <rect x="45" y="120" width="250" height="80" rx="14" fill="rgba(73,164,187,0.16)" stroke="#49A4BB" stroke-width="2"/>
+                                        <text x="170" y="145" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">Uji Data Baru (Tanpa Label)</text>
+                                        <text x="170" y="166" text-anchor="middle" fill="#334155" font-size="11">Input: Buah Bulat Merah ➔ Prediksi: "APEL!"</text>
+                                        <text x="170" y="185" text-anchor="middle" fill="#059669" font-size="10" font-weight="bold">Akurasi Tinggi karena ada Kunci Jawaban</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Tosca: Fakta Menarik -->
+                        <div class="tosca-callout">
+                            <span class="tosca-badge"><i class="bi bi-lightning-charge-fill"></i> FAKTA MENARIK</span>
+                            <p class="mb-0 small">
+                                Fitur <strong>Face Unlock</strong> di ponselmu menggunakan <em>Supervised Learning</em>! Saat kamu mendaftarkan wajahmu pertama kali, ponsel mengambil puluhan foto wajahmu dan memberinya label <code>"Pemilik_Sah"</code> agar bisa mengenali wajahmu dalam hitungan milidetik.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: UNSUPERVISED LEARNING -->
+                    <div class="tab-pane fade" id="tab-unsupervised">
+                        <div class="row g-4 mb-4">
+                            <div class="col-lg-7">
+                                <span class="badge bg-info-subtle text-info-emphasis mb-2">BELAJAR MANDIRI TANPA LABEL</span>
+                                <h3 class="h5 fw-bold">Unsupervised Learning (Pembelajaran Tak Terawasi)</h3>
+                                <p>
+                                    <strong>Unsupervised Learning</strong> melatih komputer menggunakan <strong>data tanpa label (unlabeled data)</strong>. Mesin tidak diberi kunci jawaban, melainkan diminta menemukan struktur, kemiripan, atau kelompok tersembunyi secara otomatis!
+                                </p>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <h5 class="h6 fw-bold text-primary">🫧 Clustering (Pengelompokan)</h5>
+                                            <p class="small text-muted mb-1">Mengelompokkan data yang mirip ke dalam klaster.</p>
+                                            <p class="small mb-0">Contoh: Segmentasi pelanggan toko online (hemat, sultan, pemburu diskon) dengan algoritma <strong>K-Means</strong>.</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-4 border bg-body h-100">
+                                            <h5 class="h6 fw-bold text-success">🛒 Asosiasi (Association)</h5>
+                                            <p class="small text-muted mb-1">Menemukan aturan keterkaitan antar item.</p>
+                                            <p class="small mb-0">Contoh: <em>Market Basket Analysis</em> ("Jika pembeli membeli Roti, 80% juga membeli Selai").</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Perbandingan Tabel Supervised vs Unsupervised -->
+                            <div class="col-lg-5">
+                                <div class="table-responsive rounded-4 border bg-body p-2">
+                                    <table class="table table-sm table-hover mb-0 small align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Aspek</th>
+                                                <th class="text-primary">Supervised</th>
+                                                <th class="text-success">Unsupervised</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="fw-bold">Data Latih</td>
+                                                <td>Berlabel (Ada Target)</td>
+                                                <td>Tanpa Label</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Tujuan Utama</td>
+                                                <td>Prediksi & Klasifikasi</td>
+                                                <td>Menemukan Pola/Kelompok</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Algoritma Populer</td>
+                                                <td>Linear Regression, Decision Tree, SVM</td>
+                                                <td>K-Means Clustering, Apriori, PCA</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Contoh Nyata</td>
+                                                <td>Prediksi Cuaca, Filter Spam</td>
+                                                <td>Rekomendasi Lagu, Segmentasi Pasar</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Tosca: Info Penting -->
+                        <div class="tosca-callout">
+                            <span class="tosca-badge"><i class="bi bi-exclamation-diamond-fill"></i> INFO PENTING</span>
+                            <p class="mb-0 small">
+                                Pada algoritma <strong>K-Means Clustering</strong>, huruf <strong>"K"</strong> menunjukkan jumlah kelompok (cluster) yang ingin kita bentuk. Misalnya <code>K=3</code> berarti data siswa akan dikelompokkan otomatis menjadi 3 klaster berdasarkan kemiripan nilai dan kebiasaan belajar!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: PRAKTIK GOOGLE COLAB (PYTHON) -->
+                    <div class="tab-pane fade" id="tab-colab">
+                        <div class="mb-3">
+                            <h3 class="h5 fw-bold text-primary">🐍 Mengelola Data dengan Python di Google Colab</h3>
+                            <p class="small text-muted">
+                                <strong>Google Colaboratory (Google Colab)</strong> adalah layanan cloud gratis berbasis Jupyter Notebook untuk menulis dan menjalankan kode Python langsung di browser tanpa instalasi rumit. Pustaka utama yang wajib dikuasai: <code>pandas</code> (olah tabel), <code>matplotlib</code> (grafik), dan <code>scikit-learn</code> (Machine Learning).
+                            </p>
+                        </div>
+
+                        <div class="row g-4">
+                            <!-- Contoh Kode 1: Supervised Learning (Linear Regression) -->
+                            <div class="col-lg-6">
+                                <div class="colab-box h-100 d-flex flex-column">
+                                    <div class="colab-header">
+                                        <span class="small fw-bold text-info"><i class="bi bi-play-fill text-success"></i> Colab 1: Supervised (Prediksi Nilai Ujian)</span>
+                                        <button class="btn btn-xs btn-outline-light py-0 px-2 small" onclick="copyCodeBlock('codeBlock1')">
+                                            <i class="bi bi-clipboard"></i> Salin Kode
+                                        </button>
+                                    </div>
+                                    <pre class="colab-body flex-grow-1" id="codeBlock1">import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+# 1. Dataset berlabel (Jam Belajar -> Nilai)
+data = {'Jam_Belajar': [1, 2, 3, 4, 5],
+        'Nilai': [55, 65, 74, 83, 92]}
+df = pd.DataFrame(data)
+
+# 2. Latih Model Supervised
+X = df[['Jam_Belajar']]
+y = df['Nilai']
+model = LinearRegression()
+model.fit(X, y)
+
+# 3. Prediksi nilai jika belajar 6 jam
+prediksi = model.predict([[6]])
+print(f"Prediksi Nilai (6 Jam): {prediksi[0]:.1f}")</pre>
+                                    <div class="colab-output">
+                                        <strong>Output Eksekusi Colab:</strong><br>
+                                        <code>Prediksi Nilai (6 Jam): 101.2 (Maksimal 100)</code>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contoh Kode 2: Unsupervised Learning (K-Means Clustering) -->
+                            <div class="col-lg-6">
+                                <div class="colab-box h-100 d-flex flex-column">
+                                    <div class="colab-header">
+                                        <span class="small fw-bold text-warning"><i class="bi bi-play-fill text-success"></i> Colab 2: Unsupervised (K-Means Clustering)</span>
+                                        <button class="btn btn-xs btn-outline-light py-0 px-2 small" onclick="copyCodeBlock('codeBlock2')">
+                                            <i class="bi bi-clipboard"></i> Salin Kode
+                                        </button>
+                                    </div>
+                                    <pre class="colab-body flex-grow-1" id="codeBlock2">import pandas as pd
+from sklearn.cluster import KMeans
+
+# 1. Data Tanpa Label (Tugas & Ujian)
+df = pd.DataFrame({
+    'Tugas': [90, 88, 50, 55, 75, 78],
+    'Ujian': [92, 85, 48, 52, 74, 76]
+})
+
+# 2. Kelompokkan otomatis menjadi 3 Klaster
+kmeans = KMeans(n_clusters=3, random_state=42)
+df['Klaster'] = kmeans.fit_predict(df)
+
+print(df)</pre>
+                                    <div class="colab-output">
+                                        <strong>Output Eksekusi Colab:</strong><br>
+                                        <code>Klaster terbentuk otomatis: [1, 1, 0, 0, 2, 2]</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-4 border bg-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="small"><i class="bi bi-google text-danger me-1"></i> Ingin mencoba langsung kode Python di atas secara online?</span>
+                            <a href="https://colab.research.google.com/" target="_blank" rel="noopener" class="btn btn-sm btn-canva-primary">
+                                Buka Google Colab Sekarang <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('diagnostik')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="completeSection('materi'); navigateTo('simulasi')">
+                        Next: Simulasi Interaktif <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 4: SIMULASI / AKTIVITAS INTERAKTIF -->
+        <!-- ========================================================= -->
+        <section id="page-simulasi" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: var(--primary-green); color:#06372e;">TAHAP 4 • SIMULASI & AKTIVITAS</span>
+                        <h2 class="h4 fw-bold mb-0">🧩 Lab Klasifikasi Kasus & Susun Pipeline Python</h2>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="resetSimulasi()">
+                        <i class="bi bi-arrow-repeat me-1"></i> Reset Lab
+                    </button>
+                </div>
+
+                <p class="small text-muted mb-3">
+                    <strong>Petunjuk (Ramah Layar Sentuh PID & HP):</strong> Kamu bisa <em>Drag & Drop</em> kartu kasus ke kotak kategori yang tepat, <strong>ATAU</strong> cukup <em>ketuk (tap) kartu</em> lalu <em>ketuk kotak tujuan</em>!
+                </p>
+
+                <!-- Aktivitas 1: Klasifikasi Supervised vs Unsupervised -->
+                <div class="p-3 rounded-4 border bg-body mb-4">
+                    <h4 class="h6 fw-bold mb-3">Misi 1: Kelompokkan 6 Studi Kasus Dunia Nyata ke Paradigma ML yang Tepat</h4>
+                    
+                    <!-- Bank Kartu -->
+                    <div class="d-flex flex-wrap gap-2 mb-4 p-3 rounded-3" style="background: rgba(46,111,160,0.07);" id="simCardPool">
+                        <!-- Diisi via JS -->
+                    </div>
+
+                    <!-- 2 Zona Drop -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="drop-zone-box" id="zone-supervised" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropCard(event, 'supervised')" onclick="tapZone('supervised')">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="fw-bold text-primary"><i class="bi bi-tags-fill me-1"></i> SUPERVISED LEARNING</span>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis">Data Berlabel</span>
+                                </div>
+                                <p class="small text-muted mb-2">Klasifikasi & Regresi (Prediksi nilai/kategori)</p>
+                                <div class="d-flex flex-column gap-2" id="list-supervised"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="drop-zone-box" id="zone-unsupervised" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropCard(event, 'unsupervised')" onclick="tapZone('unsupervised')">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="fw-bold text-success"><i class="bi bi-diagram-3-fill me-1"></i> UNSUPERVISED LEARNING</span>
+                                    <span class="badge bg-success-subtle text-success-emphasis">Tanpa Label</span>
+                                </div>
+                                <p class="small text-muted mb-2">Clustering & Asosiasi (Menemukan pola kelompok)</p>
+                                <div class="d-flex flex-column gap-2" id="list-unsupervised"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <button class="btn btn-canva-primary" onclick="checkSimulasi()">
+                            <i class="bi bi-check2-all me-1"></i> Periksa Hasil Klasifikasi
+                        </button>
+                        <div id="simFeedbackBox" class="flex-grow-1"></div>
+                    </div>
+                </div>
+
+                <!-- Aktivitas 2: Mini Simulasi Pipeline Google Colab -->
+                <div class="p-3 rounded-4 border bg-body">
+                    <h4 class="h6 fw-bold mb-2">Misi 2: Susun Urutan Eksekusi Koding Python di Google Colab</h4>
+                    <p class="small text-muted mb-3">Klik langkah-langkah berikut secara berurutan dari <strong>Langkah 1 hingga Langkah 4</strong> agar program Machine Learning berjalan tanpa <em>error</em>!</p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="small fw-bold mb-2 text-muted">Blok Kode Acak (Klik untuk memilih):</div>
+                            <div class="d-flex flex-column gap-2" id="colabStepOptions">
+                                <!-- Diisi via JS -->
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small fw-bold mb-2 text-primary">Urutan Notebook Colab Kamu:</div>
+                            <div class="colab-box p-3" style="min-height: 195px;" id="colabSelectedSequence">
+                                <span class="text-secondary small">// Klik blok kode di sebelah kiri secara berurutan...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3" id="colabPipelineFeedback"></div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('materi')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('kuis')">
+                        Next: Kuis HOTS <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 5: KUIS INTERAKTIF (10 SOAL HOTS + TIMER) -->
+        <!-- ========================================================= -->
+        <section id="page-kuis" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1 bg-warning text-dark fw-bold">TAHAP 5 • KUIS INTERAKTIF HOTS</span>
+                        <h2 class="h4 fw-bold mb-0">🎮 Tantangan Analisis Data & Python (10 Soal HOTS)</h2>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">
+                            <i class="bi bi-stopwatch-fill me-1"></i> <span id="kuisTimer">10:00</span>
+                        </span>
+                        <span class="badge bg-success-subtle text-success-emphasis fs-6 px-3 py-2 rounded-pill">
+                            Skor: <strong id="kuisScoreDisplay">0</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Kuis -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small fw-bold mb-1">
+                        <span id="kuisProgressLabel">Soal 1 dari 10</span>
+                        <span id="kuisPercentLabel">10%</span>
+                    </div>
+                    <div class="progress progress-custom" style="height: 10px;">
+                        <div class="progress-bar" id="kuisProgressBar" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Kontainer Soal Kuis -->
+                <div id="kuisQuestionArea"></div>
+
+                <!-- Pembahasan Langsung -->
+                <div id="kuisExplanationBox" class="tosca-callout mt-3 d-none">
+                    <span class="tosca-badge"><i class="bi bi-journal-check"></i> PEMBAHASAN HOTS</span>
+                    <p class="small mb-0" id="kuisExplanationText"></p>
+                </div>
+
+                <!-- Kontrol Navigasi Soal Kuis -->
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-3" id="btnPrevKuis" onclick="changeKuisQuestion(-1)">
+                        <i class="bi bi-chevron-left"></i> Soal Sebelumnya
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-canva-primary rounded-pill px-4" id="btnNextKuis" onclick="changeKuisQuestion(1)">
+                            Soal Berikutnya <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <button class="btn btn-success fw-bold rounded-pill px-4 d-none" id="btnFinishKuis" onclick="finishKuis()">
+                            <i class="bi bi-flag-fill me-1"></i> Selesaikan Kuis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hasil Akhir Kuis -->
+                <div id="kuisResultCard" class="mt-4 p-4 rounded-4 border text-center d-none" style="background: rgba(21,216,179,0.12);">
+                    <h3 class="h4 fw-extrabold mb-1">🎉 Kuis HOTS Selesai!</h3>
+                    <div class="display-4 fw-extrabold text-primary my-2" id="kuisFinalScore">0</div>
+                    <p class="mb-3" id="kuisFinalMsg"></p>
+                    <button class="btn btn-outline-primary rounded-pill px-4 me-2" onclick="restartKuis()">
+                        <i class="bi bi-arrow-repeat me-1"></i> Ulangi Kuis
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('asesmen')">
+                        Lanjut ke Asesmen Akhir <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+
+                <!-- Navigasi Halaman -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('simulasi')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('asesmen')">
+                        Next: Asesmen Akhir <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 6: ASESMEN AKHIR (10 SOAL + PREDIKAT + KONFETI) -->
+        <!-- ========================================================= -->
+        <section id="page-asesmen" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: #7e22ce; color:#fff;">TAHAP 6 • ASESMEN AKHIR</span>
+                        <h2 class="h4 fw-bold mb-0">🏆 Evaluasi Akhir Pengelolaan Data (10 Soal)</h2>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark text-info fs-6 px-3 py-2 rounded-pill">
+                            <i class="bi bi-alarm-fill me-1"></i> <span id="asesmenTimer">12:00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="alert alert-light border rounded-4 small mb-4">
+                    <strong>Ketentuan Predikat:</strong> 
+                    <span class="badge bg-success ms-1">90–100: Sangat Baik</span>
+                    <span class="badge bg-primary ms-1">80–89: Baik</span>
+                    <span class="badge bg-warning text-dark ms-1">70–79: Cukup</span>
+                    <span class="badge bg-danger ms-1">&lt;70: Perlu Bimbingan</span>
+                    <span class="ms-2 text-muted">(Nilai ini akan otomatis tercatat di Sertifikat Hasil Belajarmu!)</span>
+                </div>
+
+                <div id="asesmenListContainer">
+                    <!-- 10 Soal Asesmen Akhir dirender lewat JS -->
+                </div>
+
+                <div class="text-center my-4">
+                    <button class="btn btn-canva-primary btn-lg rounded-pill px-5 shadow" id="btnSubmitAsesmen" onclick="submitAsesmenAkhir()">
+                        <i class="bi bi-send-check-fill me-2"></i> Kumpulkan & Hitung Nilai Akhir
+                    </button>
+                </div>
+
+                <!-- Kartu Hasil & Predikat Asesmen Akhir -->
+                <div id="asesmenResultBox" class="p-4 rounded-4 border text-center d-none" style="background: linear-gradient(135deg, rgba(46,111,160,0.12), rgba(21,216,179,0.18));">
+                    <span class="badge rounded-pill bg-dark text-white px-3 py-2 mb-2">HASIL EVALUASI RESMI</span>
+                    <h3 class="h5 fw-bold mb-1" id="asesmenStudentLabel">Peserta Didik</h3>
+                    <div class="display-3 fw-extrabold my-2" style="color: var(--accent-navy);" id="asesmenFinalScoreDisplay">0</div>
+                    <div class="mb-3">
+                        <span class="badge fs-5 px-4 py-2 rounded-pill" id="asesmenPredikatBadge">-</span>
+                    </div>
+                    <p class="small text-muted mx-auto" style="max-width: 560px;" id="asesmenFeedbackDetail"></p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                        <button class="btn btn-outline-secondary rounded-pill px-4" onclick="resetAsesmenAkhir()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Ulangi Asesmen
+                        </button>
+                        <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('refleksi')">
+                            Lanjut ke Refleksi <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('kuis')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('refleksi')">
+                        Next: Refleksi <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 7: REFLEKSI PEMBELAJARAN -->
+        <!-- ========================================================= -->
+        <section id="page-refleksi" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: var(--support-blue); color:#fff;">TAHAP 7 • REFLEKSI MENDALAM</span>
+                        <h2 class="h4 fw-bold mb-0">💭 Refleksi Diri Peserta Didik</h2>
+                    </div>
+                    <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="downloadLearningReport()">
+                        <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Download Hasil Belajar
+                    </button>
+                </div>
+
+                <p class="small text-muted mb-4">
+                    Pembelajaran bermakna terjadi ketika kamu merefleksikan apa yang telah dipelajari. Lengkapi keempat poin refleksi di bawah ini dengan jujur:
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border bg-body h-100">
+                            <label class="form-label fw-bold text-primary"><i class="bi bi-check-circle-fill me-1"></i> 1. Saya sudah memahami...</label>
+                            <textarea id="ref1" class="form-control rounded-3" rows="3" placeholder="Contoh: Perbedaan antara Supervised Learning dan Unsupervised Learning serta penggunaannya di Python..."></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border bg-body h-100">
+                            <label class="form-label fw-bold text-success"><i class="bi bi-stars me-1"></i> 2. Hal yang paling menarik adalah...</label>
+                            <textarea id="ref2" class="form-control rounded-3" rows="3" placeholder="Contoh: Saat mencoba memprediksi nilai menggunakan kode Linear Regression di Google Colab..."></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border bg-body h-100">
+                            <label class="form-label fw-bold text-warning"><i class="bi bi-question-circle-fill me-1"></i> 3. Hal yang masih membingungkan adalah...</label>
+                            <textarea id="ref3" class="form-control rounded-3" rows="3" placeholder="Contoh: Cara menentukan jumlah klaster (K) yang paling optimal pada K-Means..."></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border bg-body h-100">
+                            <label class="form-label fw-bold text-info"><i class="bi bi-rocket-takeoff-fill me-1"></i> 4. Rencana saya setelah belajar materi ini adalah...</label>
+                            <textarea id="ref4" class="form-control rounded-3" rows="3" placeholder="Contoh: Membuat proyek analisis data sederhana menggunakan dataset nilai atau hobi di Google Colab..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-4 tosca-callout">
+                    <span class="small fw-semibold" id="refleksiSaveMsg">Pastikan semua kolom terisi untuk menyimpan refleksimu.</span>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-canva-primary" onclick="saveRefleksi()">
+                            <i class="bi bi-save2-fill me-1"></i> Simpan Refleksi
+                        </button>
+                        <button class="btn btn-outline-dark fw-bold rounded-3" onclick="downloadLearningReport()">
+                            <i class="bi bi-download me-1"></i> Download Hasil Belajar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('asesmen')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-accent rounded-pill px-4" onclick="navigateTo('sertifikat')">
+                        Next: Sertifikat Hasil Belajar <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 8: SERTIFIKAT HASIL BELAJAR -->
+        <!-- ========================================================= -->
+        <section id="page-sertifikat" class="page-section">
+            <div class="content-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 mb-1" style="background: linear-gradient(90deg, #F97316, #A855F7); color:#fff;">TAHAP 8 • SERTIFIKAT KELULUSAN</span>
+                        <h2 class="h4 fw-bold mb-0">🎓 Sertifikat Hasil Belajar Otomatis</h2>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-warning fw-bold rounded-pill px-3 shadow-sm" onclick="downloadCertificatePDF()">
+                            📥 Unduh Sertifikat PDF
+                        </button>
+                        <button class="btn btn-primary fw-bold rounded-pill px-3 shadow-sm" onclick="window.print()">
+                            🖨 Cetak Sertifikat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Konfirmasi Data Sertifikat -->
+                <div class="row g-3 mb-4 p-3 rounded-4 border bg-body">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold">Nama Lengkap Peserta Didik</label>
+                        <input type="text" id="certInputName" class="form-control rounded-3" placeholder="Ketik nama lengkapmu..." oninput="syncCertificateData()">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Kelas (Terkunci)</label>
+                        <input type="text" class="form-control rounded-3 bg-body-secondary fw-semibold" value="Kelas XII - Rasuna Said" readonly>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Tanggal Belajar</label>
+                        <input type="text" id="certInputDate" class="form-control rounded-3" oninput="syncCertificateData()">
+                    </div>
+                </div>
+
+                <!-- PREVIEW SERTIFIKAT MODERN (JINGGA, UNGU MUDA, BIRU TUA) -->
+                <div class="certificate-wrapper">
+                    <div class="certificate-canvas" id="certificate-printable">
+                        <!-- Ornamen Geometris Canva -->
+                        <div class="cert-corner-tl"></div>
+                        <div class="cert-corner-tr"></div>
+                        <div class="cert-corner-bl"></div>
+                        <div class="cert-corner-br"></div>
+                        <div class="cert-inner-border"></div>
+
+                        <div class="position-relative text-center" style="z-index: 2;">
+                            <!-- Header Lembaga -->
+                            <div class="d-inline-flex align-items-center gap-2 px-4 py-1 rounded-pill mb-2" style="background: rgba(30, 58, 138, 0.08); border: 1px solid rgba(30,58,138,0.2);">
+                                <i class="bi bi-mortarboard-fill" style="color: #F97316; font-size: 1.2rem;"></i>
+                                <span class="fw-extrabold tracking-wide" style="color: #1E3A8A; letter-spacing: 1.5px; font-size: 0.95rem;">
+                                    SMA KHALIFAH BOARDING SCHOOL
+                                </span>
+                            </div>
+
+                            <h2 class="fw-extrabold mb-1" style="font-size: 2.35rem; color: #1E3A8A; letter-spacing: 2px;">
+                                SERTIFIKAT HASIL BELAJAR
+                            </h2>
+                            <p class="text-uppercase fw-bold mb-3" style="color: #A855F7; letter-spacing: 2px; font-size: 0.85rem;">
+                                PENGHARGAAN KOMPETENSI INFORMATIKA • DEEP LEARNING EDITION
+                            </p>
+
+                            <p class="mb-2" style="color: #475569; font-size: 0.98rem;">Diberikan dengan bangga kepada:</p>
+
+                            <!-- Nama Peserta Didik -->
+                            <div class="my-2">
+                                <div class="cert-student-name" id="certDisplayName">Peserta Didik Hebat</div>
+                            </div>
+
+                            <!-- Kelas -->
+                            <div class="mb-3">
+                                <span class="badge rounded-pill px-4 py-2 fs-6" style="background: linear-gradient(90deg, #1E3A8A, #A855F7); color: #fff;">
+                                    Kelas XII - Rasuna Said
+                                </span>
+                            </div>
+
+                            <p class="mx-auto mb-3" style="max-width: 680px; color: #334155; font-size: 0.96rem; line-height: 1.6;">
+                                Telah berhasil menyelesaikan pembelajaran interaktif dan praktik pemrograman Python pada Mata Pelajaran <strong>Informatika Kelas XII</strong> dengan materi:<br>
+                                <strong style="color: #1E3A8A; font-size: 1.05rem;">"Analisis Data: Pengelolaan Data (Supervised Learning, Unsupervised Learning & Google Colab)"</strong>
+                            </p>
+
+                            <!-- Kotak Nilai Akhir & Predikat -->
+                            <div class="d-inline-flex flex-wrap justify-content-center align-items-center gap-4 px-4 py-2 rounded-4 mb-4" style="background: rgba(249, 115, 22, 0.1); border: 1.5px solid #F97316;">
+                                <div>
+                                    <div class="small text-uppercase fw-bold" style="color: #64748B; font-size: 0.72rem;">Nilai Akhir</div>
+                                    <div class="fw-extrabold fs-3" style="color: #1E3A8A;" id="certDisplayScore">0</div>
+                                </div>
+                                <div style="width: 1px; height: 36px; background: #F97316;"></div>
+                                <div>
+                                    <div class="small text-uppercase fw-bold" style="color: #64748B; font-size: 0.72rem;">Predikat Capaian</div>
+                                    <div class="fw-extrabold fs-5" style="color: #A855F7;" id="certDisplayPredikat">Belum Dinilai</div>
+                                </div>
+                                <div style="width: 1px; height: 36px; background: #F97316;"></div>
+                                <div>
+                                    <div class="small text-uppercase fw-bold" style="color: #64748B; font-size: 0.72rem;">Tanggal Belajar</div>
+                                    <div class="fw-bold" style="color: #1E293B; font-size: 0.95rem;" id="certDisplayDate">-</div>
+                                </div>
+                            </div>
+
+                            <!-- Bagian Pengesahan Guru & Segel -->
+                            <div class="row align-items-end mt-2 pt-2">
+                                <div class="col-4 text-start ps-4">
+                                    <div class="small text-muted">ID Verifikasi Digital:</div>
+                                    <div class="fw-bold small" style="color: #1E3A8A; font-family: 'Fira Code', monospace;" id="certVerifyId">INF-XII-2026-KBS</div>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <div class="cert-seal">
+                                        <i class="bi bi-patch-check-fill fs-4 mb-1"></i>
+                                        <span>VERIFIED</span>
+                                        <span style="font-size:0.6rem;">INFORMATIKA</span>
+                                    </div>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <div class="small fw-semibold mb-1" style="color: #475569;">Guru Informatika,</div>
+                                    <!-- Paraf Digital SVG Artistik -->
+                                    <svg viewBox="0 0 180 60" style="width: 145px; height: 48px; margin: 0 auto; display: block;">
+                                        <path d="M22,45 C32,12 45,12 48,40 C52,18 65,15 68,42 C78,28 92,25 105,35 C118,44 135,15 155,22 M30,48 Q90,38 158,44" 
+                                              fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <div class="fw-extrabold" style="color: #1E3A8A; font-size: 0.95rem; border-top: 1.5px solid #1E3A8A; display: inline-block; padding-top: 3px;">
+                                        Muhammad Irpan, S.Kom
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="navigateTo('refleksi')">
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <button class="btn btn-canva-primary rounded-pill px-4" onclick="navigateTo('home')">
+                        <i class="bi bi-house-door-fill me-1"></i> Kembali ke Menu Utama
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER PROFESIONAL -->
+    <footer class="py-3 px-4 border-top mt-auto" style="background: var(--card-light);">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+            <div>
+                <strong style="color: var(--accent-navy);">MPI Informatika Kelas XII</strong> • Analisis Data: Pengelolaan Data (Python & Google Colab)
+            </div>
+            <div>
+                SMA Khalifah Boarding School • Guru Pengampu: <strong>Muhammad Irpan, S.Kom</strong>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL IDENTITAS PESERTA DIDIK -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-badge-fill text-primary me-2"></i>Identitas Peserta Didik</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">Masukkan nama lengkapmu untuk ditampilkan pada dashboard dan Sertifikat Hasil Belajar otomatis.</p>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Nama Lengkap Peserta Didik</label>
+                        <input type="text" id="modalStudentInput" class="form-control rounded-3" placeholder="Contoh: Aisyah Putri Ramadhani">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold small">Kelas</label>
+                        <input type="text" class="form-control rounded-3 bg-body-secondary fw-semibold" value="Kelas XII - Rasuna Said" readonly>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-canva-primary w-100" onclick="saveStudentProfile()" data-bs-dismiss="modal">
+                        Simpan Identitas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL KONFIRMASI RESET PROGRESS -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Ulangi Materi / Reset Progress?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small mb-0">Tindakan ini akan menghapus seluruh skor kuis, jawaban refleksi, badge, dan status progres belajarmu agar kamu bisa mengulang dari 0%. Lanjutkan?</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger rounded-pill px-4" onclick="confirmResetAll()" data-bs-dismiss="modal">Ya, Reset Semua</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI RINGAN -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="liveToast" class="toast align-items-center text-bg-dark border-0 rounded-4 shadow" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold" id="toastMessage">Notifikasi</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* ============================================================================
+           STATE MANAGEMENT & LOCAL STORAGE
+           ============================================================================ */
+        const STORAGE_KEY = 'mpi_informatika_xii_pengelolaan_data_v1';
+
+        const defaultState = {
+            studentName: 'Peserta Didik XII',
+            theme: 'light',
+            completedSections: {
+                apersepsi: false,
+                diagnostik: false,
+                materi: false,
+                simulasi: false,
+                kuis: false,
+                asesmen: false,
+                refleksi: false,
+                sertifikat: false
+            },
+            apersepsiAns: { q1: '', q2: '' },
+            diagScore: 0,
+            diagAnswered: {},
+            kuisScore: 0,
+            kuisAnswers: {},
+            asesmenScore: 0,
+            asesmenPredikat: 'Belum Dinilai',
+            asesmenSubmitted: false,
+            asesmenAnswers: {},
+            refleksi: { r1: '', r2: '', r3: '', r4: '' },
+            badges: {
+                pionir: false,
+                analis: false,
+                pythonista: false,
+                master: false
+            }
+        };
+
+        let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultState));
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateGlobalUI();
+        }
+
+        /* ============================================================================
+           DATA SOAL ASESMEN AWAL (5 SOAL DIAGNOSTIK)
+           ============================================================================ */
+        const diagnostikQuestions = [
+            {
+                q: "1. Ketika sebuah aplikasi streaming film menyarankan film baru berdasarkan riwayat tontonanmu, teknologi apa yang bekerja di balik layar?",
+                options: [
+                    "Pengolahan kata statis",
+                    "Analisis Data & Machine Learning",
+                    "Kompresi file ZIP manual",
+                    "Pengaturan BIOS perangkat"
+                ],
+                answer: 1,
+                feedback: "Tepat! Sistem rekomendasi mempelajari pola dari data riwayat tontonan pengguna menggunakan algoritma Analisis Data & Machine Learning."
+            },
+            {
+                q: "2. Dalam tabel dataset nilai siswa, kolom seperti 'Jam_Belajar' dan 'Kehadiran' yang dipakai untuk memprediksi nilai disebut...",
+                options: [
+                    "Fitur (Features / Input)",
+                    "Bug sistem",
+                    "Hardware server",
+                    "Syntax error"
+                ],
+                answer: 0,
+                feedback: "Benar sekali! Variabel masukan yang menjadi dasar analisis komputer disebut Fitur (Features)."
+            },
+            {
+                q: "3. Platform berbasis cloud dari Google yang memungkinkan kita menulis dan menjalankan kode Python langsung di browser adalah...",
+                options: [
+                    "Google Docs",
+                    "Google Colaboratory (Colab)",
+                    "Google Slides",
+                    "Google Meet"
+                ],
+                answer: 1,
+                feedback: "Mantap! Google Colab menyediakan lingkungan Python lengkap dengan pustaka analisis data tanpa perlu instalasi di laptop."
+            },
+            {
+                q: "4. Pustaka (library) Python yang paling populer digunakan untuk membaca, mengolah, dan memanipulasi data berbentuk tabel (DataFrame) adalah...",
+                options: [
+                    "pygame",
+                    "pandas",
+                    "turtle",
+                    "tkinter"
+                ],
+                answer: 1,
+                feedback: "Betul! Pandas adalah pustaka andalan Python untuk mengelola data tabular layaknya spreadsheet super cepat."
+            },
+            {
+                q: "5. Jika kita meminta komputer mengelompokkan 500 foto hewan ke dalam beberapa grup kemiripan TANPA memberitahu nama hewannya terlebih dahulu, pendekatan ini disebut...",
+                options: [
+                    "Supervised Learning",
+                    "Unsupervised Learning",
+                    "Manual Coding",
+                    "Web Scraping"
+                ],
+                answer: 1,
+                feedback: "Luar biasa! Karena data tidak memiliki label jawaban sebelumnya, komputer belajar menemukan kelompok secara mandiri (Unsupervised Learning)."
+            }
+        ];
+
+        /* ============================================================================
+           DATA SIMULASI DRAG & DROP / TAP
+           ============================================================================ */
+        const simCases = [
+            { id: 'c1', text: '📧 Memfilter email masuk ke folder Spam atau Kotak Masuk', type: 'supervised' },
+            { id: 'c2', text: '🛍️ Mengelompokkan pelanggan toko online tanpa label kategori sebelumnya', type: 'unsupervised' },
+            { id: 'c3', text: '🏠 Memprediksi harga jual rumah berdasarkan luas tanah & jumlah kamar', type: 'supervised' },
+            { id: 'c4', text: '🎵 Mengelompokkan ribuan lagu berdasarkan kemiripan tempo & frekuensi audio', type: 'unsupervised' },
+            { id: 'c5', text: '🩺 Mendeteksi penyakit berdasarkan data rekam medis pasien yang sudah terdiagnosis', type: 'supervised' },
+            { id: 'c6', text: '🛒 Menemukan pola barang yang sering dibeli bersamaan di minimarket (Asosiasi)', type: 'unsupervised' }
+        ];
+
+        const colabStepsData = [
+            { step: 1, code: 'import pandas as pd\nfrom sklearn.cluster import KMeans', desc: 'Import Library Python' },
+            { step: 2, code: 'df = pd.read_csv("data_siswa.csv")', desc: 'Memuat & Membaca Dataset' },
+            { step: 3, code: 'model = KMeans(n_clusters=3).fit(df)', desc: 'Melatih Model Machine Learning' },
+            { step: 4, code: 'print(model.labels_)', desc: 'Menampilkan Hasil Klaster / Prediksi' }
+        ];
+
+        let selectedTouchCardId = null;
+        let currentColabStep = 1;
+
+        /* ============================================================================
+           DATA 10 SOAL KUIS INTERAKTIF HOTS
+           ============================================================================ */
+        const kuisHotsQuestions = [
+            {
+                q: "Sebuah rumah sakit memiliki 10.000 data rekam medis pasien masa lalu yang sudah diberi label 'Positif' dan 'Negatif'. Dokter ingin sistem mampu memprediksi status pasien baru secara otomatis. Pendekatan dan jenis tugas yang paling tepat adalah...",
+                options: [
+                    "Unsupervised Learning — Clustering",
+                    "Supervised Learning — Klasifikasi",
+                    "Unsupervised Learning — Asosiasi",
+                    "Supervised Learning — Regresi Linear"
+                ],
+                answer: 1,
+                explanation: "Data latih memiliki label kategori diskrit ('Positif' / 'Negatif'), sehingga termasuk Supervised Learning dengan tugas Klasifikasi."
+            },
+            {
+                q: "Perhatikan potongan kode Python berikut:\n\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\nhasil = model.predict([[8.5]])\n\nMengapa variabel y_train wajib disertakan pada fungsi .fit()?",
+                options: [
+                    "Karena Linear Regression adalah algoritma Supervised yang membutuhkan kunci jawaban (target) saat berlatih",
+                    "Untuk menghapus data yang kosong pada Google Colab",
+                    "Karena y_train berfungsi sebagai warna grafik visualisasi",
+                    "Agar komputer mengelompokkan data tanpa label"
+                ],
+                answer: 0,
+                explanation: "Pada Supervised Learning, fungsi .fit(X_train, y_train) melatih model dengan membandingkan fitur (X) terhadap target label yang benar (y)."
+            },
+            {
+                q: "Sebuah startup e-commerce ingin membuat strategi promo yang berbeda bagi penggunanya, namun mereka belum memiliki kategori tipe pembeli sama sekali. Mereka hanya punya data frekuensi belanja dan total pengeluaran. Algoritma apa yang paling sesuai?",
+                options: [
+                    "K-Means Clustering",
+                    "Decision Tree Classifier",
+                    "Linear Regression",
+                    "Logistic Regression"
+                ],
+                answer: 0,
+                explanation: "K-Means Clustering (Unsupervised Learning) mampu membagi pelanggan ke dalam beberapa kelompok (klaster) kemiripan secara otomatis tanpa label awal."
+            },
+            {
+                q: "Siswa kelas XII menjalankan kode Python di Google Colab dan mendapatkan akurasi model sebesar 45% (sangat rendah). Setelah dicek, ternyata dataset memiliki banyak baris kosong (NaN) dan satuan ukuran yang kacau. Langkah perbaikan terbaik adalah...",
+                options: [
+                    "Mengganti tema Google Colab menjadi Dark Mode",
+                    "Melakukan Data Preprocessing (pembersihan nilai kosong & normalisasi data) sebelum melatih model",
+                    "Menghapus seluruh library scikit-learn",
+                    "Menambah jumlah komentar (#) pada kode Python"
+                ],
+                answer: 1,
+                explanation: "Kualitas model sangat bergantung pada kebersihan data (Garbage In, Garbage Out). Data Preprocessing wajib dilakukan sebelum pelatihan model."
+            },
+            {
+                q: "Manakah kasus berikut yang paling tepat diselesaikan menggunakan algoritma Regresi (Regression)?",
+                options: [
+                    "Menentukan apakah foto termasuk kucing atau anjing",
+                    "Memperkirakan jumlah pemakaian listrik (dalam kWh) bulan depan berdasarkan suhu dan jumlah penghuni rumah",
+                    "Mengelompokkan berita olahraga, politik, dan teknologi",
+                    "Mendeteksi transaksi kartu kredit palsu (Fraud / Normal)"
+                ],
+                answer: 1,
+                explanation: "Regresi digunakan untuk memprediksi nilai numerik kontinu (seperti jumlah kWh listrik, harga, atau suhu)."
+            },
+            {
+                q: "Dalam pustaka scikit-learn pada Google Colab, perintah `df.dropna()` digunakan pada tahap pengelolaan data dengan tujuan...",
+                options: [
+                    "Mengurutkan data dari nilai terbesar ke terkecil",
+                    "Menghapus baris atau kolom yang memiliki nilai kosong (missing values)",
+                    "Menyimpan grafik ke format PDF",
+                    "Membagi data menjadi 3 klaster"
+                ],
+                answer: 1,
+                explanation: "Method .dropna() pada Pandas DataFrame menghapus baris/kolom yang mengandung nilai kosong (NaN) agar tidak menimbulkan error saat pelatihan model."
+            },
+            {
+                q: "Mengapa dataset pada Supervised Learning perlu dibagi menjadi Data Latih (Training Set) dan Data Uji (Testing Set), misalnya rasio 80% : 20%?",
+                options: [
+                    "Supaya ukuran file CSV menjadi lebih kecil",
+                    "Untuk menguji kemampuan generalisasi model pada data baru yang belum pernah dilihat saat latihan",
+                    "Karena Google Colab hanya mampu membaca maksimal 80 baris data",
+                    "Agar algoritma berubah menjadi Unsupervised Learning"
+                ],
+                answer: 1,
+                explanation: "Pembagian Train-Test Split memastikan model benar-benar memahami pola, bukan sekadar menghafal data latih (mencegah overfitting)."
+            },
+            {
+                q: "Sebuah supermarket menganalisis struk belanja dan menemukan aturan: {Beli Kopi & Gula} => {Beli Krimer}. Teknik Unsupervised Learning yang menghasilkan temuan tersebut adalah...",
+                options: [
+                    "Association Rule Mining (Aturan Asosiasi)",
+                    "Linear Regression",
+                    "Binary Classification",
+                    "Image Segmentation"
+                ],
+                answer: 0,
+                explanation: "Association Rule (seperti algoritma Apriori) menemukan keterkaitan item yang sering muncul bersamaan dalam transaksi."
+            },
+            {
+                q: "Perhatikan kode K-Means berikut:\n`kmeans = KMeans(n_clusters=4)`\nJika data siswa memiliki 2 fitur (Nilai_Matematika dan Nilai_Informatika), apa arti angka `4` pada parameter tersebut?",
+                options: [
+                    "Model akan mengulang latihan sebanyak 4 detik",
+                    "Model akan membagi seluruh siswa ke dalam 4 kelompok (klaster) kemiripan nilai",
+                    "Hanya 4 siswa pertama yang akan dianalisis",
+                    "Nilai maksimal siswa adalah 4"
+                ],
+                answer: 1,
+                explanation: "Parameter n_clusters=4 memerintahkan algoritma K-Means membentuk 4 titik pusat (centroid) sehingga data terbagi menjadi 4 klaster."
+            },
+            {
+                q: "Keunggulan utama menggunakan Google Colab dibandingkan instalasi Python lokal di komputer spesifikasi rendah saat mengelola Big Data adalah...",
+                options: [
+                    "Dapat berjalan tanpa koneksi internet sama sekali",
+                    "Komputasi dijalankan di server cloud Google (tersedia GPU/TPU gratis) sehingga tidak membebani RAM perangkat siswa",
+                    "Otomatis mengubah kode Python menjadi bahasa C++",
+                    "Tidak membutuhkan akun Google untuk menyimpan file ke Drive"
+                ],
+                answer: 1,
+                explanation: "Google Colab mengeksekusi kode di server cloud Google dengan dukungan akselerator GPU/TPU sehingga ringan dijalankan dari laptop maupun tablet."
+            }
+        ];
+
+        /* ============================================================================
+           DATA 10 SOAL ASESMEN AKHIR (MENENGAH - TINGGI)
+           ============================================================================ */
+        const asesmenAkhirQuestions = [
+            {
+                q: "1. Perbedaan paling mendasar antara Supervised Learning dan Unsupervised Learning terletak pada...",
+                options: [
+                    "Bahasa pemrograman yang digunakan",
+                    "Ketersediaan label target (kunci jawaban) pada dataset pelatihan",
+                    "Jumlah baris maksimal yang dapat diproses",
+                    "Penggunaan Google Colab atau aplikasi offline"
+                ],
+                answer: 1
+            },
+            {
+                q: "2. Seorang analis data ingin memprediksi apakah seorang nasabah bank akan 'Lancar' atau 'Macet' dalam membayar cicilan berdasarkan riwayat gaji dan tanggungan. Jenis algoritma yang digunakan adalah...",
+                options: [
+                    "Supervised Learning — Klasifikasi",
+                    "Supervised Learning — Regresi",
+                    "Unsupervised Learning — Clustering",
+                    "Unsupervised Learning — Reduksi Dimensi"
+                ],
+                answer: 0
+            },
+            {
+                q: "3. Dalam kode Python menggunakan Pandas, fungsi apa yang digunakan untuk membaca file dataset eksternal bernama 'penjualan_2026.csv'?",
+                options: [
+                    "pd.open_csv('penjualan_2026.csv')",
+                    "pd.read_csv('penjualan_2026.csv')",
+                    "pd.load_table('penjualan_2026.csv')",
+                    "pd.import_data('penjualan_2026.csv')"
+                ],
+                answer: 1
+            },
+            {
+                q: "4. Perhatikan kasus berikut: Dinas Kesehatan ingin mengelompokkan 34 provinsi di Indonesia menjadi 3 zona (Zona Merah, Kuning, Hijau) berdasarkan kemiripan tingkat polusi dan kepadatan penduduk tanpa data label sebelumnya. Metode yang tepat adalah...",
+                options: [
+                    "K-Means Clustering (n_clusters=3)",
+                    "Linear Regression",
+                    "Decision Tree Classification",
+                    "Naive Bayes"
+                ],
+                answer: 0
+            },
+            {
+                q: "5. Apa fungsi dari method `.predict(X_test)` pada pustaka scikit-learn di Google Colab?",
+                options: [
+                    "Menghapus kolom yang tidak diperlukan pada dataset",
+                    "Menggunakan model yang sudah dilatih untuk menebak output/klaster dari data baru",
+                    "Menghitung rata-rata kolom numerik",
+                    "Mengunduh dataset dari internet"
+                ],
+                answer: 1
+            },
+            {
+                q: "6. Jika sebuah model Klasifikasi memiliki akurasi 99% pada Data Latih (Training), tetapi akurasinya anjlok menjadi 52% saat diuji dengan Data Baru (Testing), kondisi ini disebut...",
+                options: [
+                    "Overfitting (model terlalu menghafal data latih)",
+                    "Data Cleaning",
+                    "Clustering Optimal",
+                    "Cloud Computing"
+                ],
+                answer: 0
+            },
+            {
+                q: "7. Manakah pasangan algoritma dan kategorinya yang BENAR?",
+                options: [
+                    "K-Means — Supervised Learning",
+                    "Linear Regression — Unsupervised Learning",
+                    "Decision Tree — Supervised Learning",
+                    "Apriori Association — Supervised Learning"
+                ],
+                answer: 2
+            },
+            {
+                q: "8. Perhatikan potongan kode Python berikut:\n`X = df[['Tinggi_Badan', 'Berat_Badan']]`\n`y = df['Ukuran_Baju']`\nDalam konteks pemodelan data, variabel `X` dan `y` berturut-turut berperan sebagai...",
+                options: [
+                    "Target Label dan Fitur Masukan",
+                    "Fitur Masukan (Features) dan Target Label (Output)",
+                    "Klaster 1 dan Klaster 2",
+                    "Baris dan Indeks"
+                ],
+                answer: 1
+            },
+            {
+                q: "9. Saat melakukan pengelolaan data di Google Colab, perintah `df.head()` berfungsi untuk...",
+                options: [
+                    "Menampilkan 5 baris pertama dari DataFrame untuk memeriksa struktur data",
+                    "Menghapus judul kolom (header) pada tabel",
+                    "Menutup sesi Google Colab secara otomatis",
+                    "Mengubah seluruh angka menjadi huruf kapital"
+                ],
+                answer: 0
+            },
+            {
+                q: "10. Mengapa etika dan privasi data sangat penting dalam penerapan Machine Learning di kehidupan nyata?",
+                options: [
+                    "Karena data yang bias atau melanggar privasi dapat menghasilkan keputusan diskriminatif dan merugikan masyarakat",
+                    "Karena Python tidak dapat memproses data pribadi",
+                    "Agar ukuran file notebook Google Colab tetap di bawah 1 MB",
+                    "Supaya algoritma Unsupervised berubah menjadi Supervised"
+                ],
+                answer: 0
+            }
+        ];
+
+        /* ============================================================================
+           NAVIGASI HALAMAN & PEMBARUAN UI GLOBAL
+           ============================================================================ */
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            if (pageId === 'sertifikat') {
+                completeSection('sertifikat');
+                syncCertificateData(true);
+            }
+            if (pageId === 'kuis') {
+                startKuisTimer();
+            }
+            if (pageId === 'asesmen') {
+                startAsesmenTimer();
+            }
+        }
+
+        function completeSection(sectionKey) {
+            if (!appState.completedSections[sectionKey]) {
+                appState.completedSections[sectionKey] = true;
+            }
+            evaluateBadges();
+            saveState();
+        }
+
+        function evaluateBadges() {
+            // Badge 1: Pionir Data (Selesai Apersepsi & Diagnostik)
+            if (appState.completedSections.apersepsi && appState.completedSections.diagnostik) {
+                appState.badges.pionir = true;
+            }
+            // Badge 2: Master Python (Selesai Materi & Simulasi)
+            if (appState.completedSections.materi && appState.completedSections.simulasi) {
+                appState.badges.pythonista = true;
+            }
+            // Badge 3: Analis Andal (Selesai Kuis HOTS)
+            if (appState.completedSections.kuis) {
+                appState.badges.analis = true;
+            }
+            // Badge 4: Lulusan Terbaik (Nilai Asesmen Akhir >= 85)
+            if (appState.asesmenSubmitted && appState.asesmenScore >= 85) {
+                appState.badges.master = true;
+            }
+        }
+
+        function updateGlobalUI() {
+            // Nama Siswa
+            document.getElementById('headerStudentName').textContent = appState.studentName;
+            const certInputName = document.getElementById('certInputName');
+            if (certInputName && !certInputName.value) {
+                certInputName.value = appState.studentName;
+            }
+
+            // Progress (%)
+            const keys = Object.keys(appState.completedSections);
+            const doneCount = keys.filter(k => appState.completedSections[k]).length;
+            const percent = Math.round((doneCount / keys.length) * 100);
+            document.getElementById('globalProgressBar').style.width = percent + '%';
+            document.getElementById('globalProgressText').textContent = percent + '%';
+
+            // Status Chip di Kartu Menu Utama
+            keys.forEach(k => {
+                const chip = document.getElementById('status-' + k);
+                const card = document.getElementById('card-menu-' + k);
+                if (chip && card) {
+                    if (appState.completedSections[k]) {
+                        chip.textContent = '✓ Selesai';
+                        chip.className = 'status-chip bg-success text-white';
+                        card.classList.add('completed');
+                    } else {
+                        chip.textContent = 'Belum';
+                        chip.className = 'status-chip bg-secondary-subtle text-secondary';
+                        card.classList.remove('completed');
+                    }
+                }
+            });
+
+            // Render Badges
+            renderBadges();
+
+            // Tema
+            document.documentElement.setAttribute('data-bs-theme', appState.theme);
+            const themeIcon = document.getElementById('themeIcon');
+            if (themeIcon) {
+                themeIcon.className = appState.theme === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
+            }
+        }
+
+        function renderBadges() {
+            const container = document.getElementById('badgeContainer');
+            if (!container) return;
+
+            const badgeList = [
+                { key: 'pionir', icon: '🧭', title: 'Pionir Data', desc: 'Tuntaskan Apersepsi & Diagnostik' },
+                { key: 'pythonista', icon: '🐍', title: 'Colab Explorer', desc: 'Kuasai Materi & Simulasi Python' },
+                { key: 'analis', icon: '⚡', title: 'Penakluk HOTS', desc: 'Selesaikan Kuis HOTS 10 Soal' },
+                { key: 'master', icon: '👑', title: 'Data Scientist Muda', desc: 'Raih Nilai Asesmen Akhir ≥ 85' }
+            ];
+
+            container.innerHTML = badgeList.map(b => {
+                const unlocked = appState.badges[b.key];
+                return `
+                    <div class="col-6 col-md-3">
+                        <div class="badge-item ${unlocked ? 'unlocked' : 'locked'}">
+                            <div class="fs-2 mb-1">${b.icon}</div>
+                            <div class="fw-bold small">${b.title}</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">${unlocked ? '✅ Terbuka!' : b.desc}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ============================================================================
+           1. APERSEPSI LOGIC
+           ============================================================================ */
+        function toggleVideoInput() {
+            document.getElementById('customVideoInputBox').classList.toggle('d-none');
+        }
+
+        function updateYoutubeVideo() {
+            const url = document.getElementById('youtubeUrlInput').value.trim();
+            if (!url) return;
+            let videoId = '';
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            if (match && match[2].length === 11) {
+                videoId = match[2];
+                document.getElementById('apersepsiVideoFrame').src = `https://www.youtube.com/embed/${videoId}`;
+                showToast('Video pemantik berhasil diperbarui! 🎬');
+            } else {
+                showToast('Format URL YouTube tidak valid. Gunakan link video YouTube standar.');
+            }
+        }
+
+        function saveApersepsi() {
+            const q1 = document.getElementById('apersepsiAns1').value.trim();
+            const q2 = document.getElementById('apersepsiAns2').value.trim();
+            appState.apersepsiAns = { q1, q2 };
+            completeSection('apersepsi');
+            document.getElementById('apersepsiSavedStatus').innerHTML = '<span class="text-success fw-bold">✅ Pemikiran awalmu berhasil tersimpan!</span>';
+            showToast('Catatan apersepsi tersimpan! 🌟');
+        }
+
+        /* ============================================================================
+           2. ASESMEN AWAL (DIAGNOSTIK) LOGIC
+           ============================================================================ */
+        function renderDiagnostik() {
+            const container = document.getElementById('diagnostikContainer');
+            container.innerHTML = diagnostikQuestions.map((item, idx) => {
+                const userAns = appState.diagAnswered[idx];
+                const isAnswered = userAns !== undefined;
+
+                const optsHtml = item.options.map((opt, optIdx) => {
+                    let cls = 'quiz-option';
+                    if (isAnswered) {
+                        cls += ' disabled';
+                        if (optIdx === item.answer) cls += ' correct';
+                        else if (optIdx === userAns) cls += ' wrong';
+                    }
+                    const letter = ['A', 'B', 'C', 'D'][optIdx];
+                    return `
+                        <div class="${cls}" onclick="answerDiagnostik(${idx}, ${optIdx})">
+                            <span class="option-letter">${letter}</span>
+                            <span>${opt}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const feedbackHtml = isAnswered ? `
+                    <div class="p-3 rounded-3 mt-2 small ${userAns === item.answer ? 'bg-success-subtle text-success-emphasis' : 'bg-warning-subtle text-warning-emphasis'}">
+                        <strong>${userAns === item.answer ? '✅ Hebat!' : '💡 Catatan Belajar:'}</strong> ${item.feedback}
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="p-3 rounded-4 border bg-body mb-3">
+                        <div class="fw-bold mb-2">${item.q}</div>
+                        ${optsHtml}
+                        ${feedbackHtml}
+                    </div>
+                `;
+            }).join('');
+
+            updateDiagScore();
+        }
+
+        function answerDiagnostik(qIdx, optIdx) {
+            if (appState.diagAnswered[qIdx] !== undefined) return;
+            appState.diagAnswered[qIdx] = optIdx;
+            updateDiagScore();
+            renderDiagnostik();
+
+            if (Object.keys(appState.diagAnswered).length === diagnostikQuestions.length) {
+                completeSection('diagnostik');
+            }
+            saveState();
+        }
+
+        function updateDiagScore() {
+            let correct = 0;
+            diagnostikQuestions.forEach((item, idx) => {
+                if (appState.diagAnswered[idx] === item.answer) correct++;
+            });
+            const score = correct * 20;
+            appState.diagScore = score;
+            document.getElementById('diagScoreBadge').textContent = score;
+
+            const answeredCount = Object.keys(appState.diagAnswered).length;
+            const summaryBox = document.getElementById('diagSummaryBox');
+            if (answeredCount === diagnostikQuestions.length) {
+                summaryBox.classList.remove('d-none');
+                document.getElementById('diagSummaryText').textContent =
+                    score >= 80
+                        ? `Skor awalmu ${score}/100! Bekal pengetahuan datamu sudah sangat kuat. Mari perdalam konsep & praktik Python di tahap Materi.`
+                        : `Skor awalmu ${score}/100! Ini titik awal yang bagus. Semua konsep dasar dan kode Python akan dibahas tuntas di tahap Materi.`;
+            }
+        }
+
+        /* ============================================================================
+           4. SIMULASI / AKTIVITAS INTERAKTIF LOGIC
+           ============================================================================ */
+        function initSimulasi() {
+            const pool = document.getElementById('simCardPool');
+            document.getElementById('list-supervised').innerHTML = '';
+            document.getElementById('list-unsupervised').innerHTML = '';
+            document.getElementById('simFeedbackBox').innerHTML = '';
+            selectedTouchCardId = null;
+
+            // Acak kartu
+            const shuffled = [...simCases].sort(() => Math.random() - 0.5);
+            pool.innerHTML = shuffled.map(c => `
+                <div class="draggable-chip small" id="${c.id}" draggable="true" 
+                     ondragstart="dragCard(event)" onclick="selectTouchCard('${c.id}')" data-type="${c.type}">
+                    ${c.text}
+                </div>
+            `).join('');
+
+            // Render Colab Pipeline Steps
+            renderColabPipeline();
+        }
+
+        function dragCard(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function leaveDrop(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+
+        function dropCard(ev, targetZone) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            const id = ev.dataTransfer.getData("text");
+            moveCardToZone(id, targetZone);
+        }
+
+        function selectTouchCard(id) {
+            document.querySelectorAll('.draggable-chip').forEach(el => el.classList.remove('selected-touch'));
+            const el = document.getElementById(id);
+            if (el) {
+                selectedTouchCardId = id;
+                el.classList.add('selected-touch');
+            }
+        }
+
+        function tapZone(targetZone) {
+            if (!selectedTouchCardId) return;
+            moveCardToZone(selectedTouchCardId, targetZone);
+            selectedTouchCardId = null;
+        }
+
+        function moveCardToZone(cardId, targetZone) {
+            const cardEl = document.getElementById(cardId);
+            if (!cardEl) return;
+            cardEl.classList.remove('selected-touch');
+            const listContainer = document.getElementById('list-' + targetZone);
+            listContainer.appendChild(cardEl);
+        }
+
+        function checkSimulasi() {
+            const supCards = Array.from(document.getElementById('list-supervised').children);
+            const unsupCards = Array.from(document.getElementById('list-unsupervised').children);
+            const totalPlaced = supCards.length + unsupCards.length;
+            const fbBox = document.getElementById('simFeedbackBox');
+
+            if (totalPlaced < simCases.length) {
+                fbBox.innerHTML = `<span class="text-warning fw-bold small"><i class="bi bi-info-circle-fill me-1"></i> Masih ada ${simCases.length - totalPlaced} kartu di atas yang belum dikelompokkan!</span>`;
+                return;
+            }
+
+            let correct = 0;
+            supCards.forEach(c => { if (c.dataset.type === 'supervised') correct++; });
+            unsupCards.forEach(c => { if (c.dataset.type === 'unsupervised') correct++; });
+
+            if (correct === simCases.length) {
+                fbBox.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0 small rounded-3">
+                    <strong>🌟 Luar Biasa (6/6 Tepat)!</strong> Pola pikir analis datamu sangat tajam. Kamu berhasil membedakan masalah berlabel dan tanpa label!
+                </div>`;
+                completeSection('simulasi');
+            } else {
+                fbBox.innerHTML = `<div class="alert alert-info py-2 px-3 mb-0 small rounded-3">
+                    <strong>🌱 Growth Mindset:</strong> Kamu berhasil menempatkan <strong>${correct} dari 6</strong> kasus dengan tepat! Ingat: jika ada target/kunci jawaban jelas = <em>Supervised</em>; jika mencari kelompok alami tanpa label = <em>Unsupervised</em>. Coba pindahkan kartu yang belum pas!
+                </div>`;
+            }
+        }
+
+        function renderColabPipeline() {
+            currentColabStep = 1;
+            const optionsBox = document.getElementById('colabStepOptions');
+            const seqBox = document.getElementById('colabSelectedSequence');
+            const fb = document.getElementById('colabPipelineFeedback');
+            seqBox.innerHTML = '<span class="text-secondary small">// Klik blok kode di sebelah kiri secara berurutan (Langkah 1 → 4)...</span>';
+            fb.innerHTML = '';
+
+            const shuffledSteps = [...colabStepsData].sort(() => Math.random() - 0.5);
+            optionsBox.innerHTML = shuffledSteps.map(s => `
+                <button class="btn btn-outline-primary text-start rounded-3 p-2 small fw-semibold" id="colab-btn-${s.step}" onclick="pickColabStep(${s.step})">
+                    <i class="bi bi-code-square me-1"></i> ${s.desc}
+                    <pre class="mb-0 mt-1 text-muted" style="font-size:0.75rem; font-family:'Fira Code',monospace;">${s.code}</pre>
+                </button>
+            `).join('');
+        }
+
+        function pickColabStep(stepNum) {
+            const fb = document.getElementById('colabPipelineFeedback');
+            const seqBox = document.getElementById('colabSelectedSequence');
+
+            if (stepNum === currentColabStep) {
+                const stepObj = colabStepsData.find(x => x.step === stepNum);
+                if (currentColabStep === 1) seqBox.innerHTML = '';
+
+                seqBox.innerHTML += `
+                    <div class="mb-2 pb-2 border-bottom border-secondary">
+                        <span class="badge bg-success mb-1">Langkah ${stepObj.step}: ${stepObj.desc}</span>
+                        <pre class="mb-0 text-info" style="font-size:0.8rem;">${stepObj.code}</pre>
+                    </div>
+                `;
+                const btn = document.getElementById('colab-btn-' + stepNum);
+                if (btn) btn.disabled = true;
+
+                currentColabStep++;
+                if (currentColabStep > colabStepsData.length) {
+                    fb.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0 small rounded-3">
+                        <strong>✅ Eksekusi Berhasil!</strong> Urutan pipeline Google Colab kamu 100% valid dan siap dijalankan!
+                    </div>`;
+                    completeSection('simulasi');
+                } else {
+                    fb.innerHTML = `<span class="text-success small fw-bold">Bagus! Sekarang pilih Langkah ${currentColabStep}...</span>`;
+                }
+            } else {
+                fb.innerHTML = `<span class="text-danger small fw-bold"><i class="bi bi-exclamation-circle me-1"></i> Ups, urutan belum tepat! Pikirkan alur logis Python: Import → Load Data → Train Model → Output.</span>`;
+            }
+        }
+
+        function resetSimulasi() {
+            initSimulasi();
+            showToast('Lab Simulasi telah di-reset!');
+        }
+
+        /* ============================================================================
+           5. KUIS INTERAKTIF HOTS (10 SOAL + TIMER + PEMBAHASAN)
+           ============================================================================ */
+        let currentKuisIdx = 0;
+        let kuisTimerInterval = null;
+        let kuisSecondsLeft = 600; // 10 menit
+
+        function startKuisTimer() {
+            if (kuisTimerInterval) return;
+            kuisTimerInterval = setInterval(() => {
+                if (kuisSecondsLeft > 0) {
+                    kuisSecondsLeft--;
+                    const m = String(Math.floor(kuisSecondsLeft / 60)).padStart(2, '0');
+                    const s = String(kuisSecondsLeft % 60).padStart(2, '0');
+                    document.getElementById('kuisTimer').textContent = `${m}:${s}`;
+                } else {
+                    clearInterval(kuisTimerInterval);
+                    finishKuis();
+                }
+            }, 1000);
+        }
+
+        function renderKuisQuestion() {
+            const qObj = kuisHotsQuestions[currentKuisIdx];
+            const userChoice = appState.kuisAnswers[currentKuisIdx];
+            const isAnswered = userChoice !== undefined;
+
+            // Update Progress Bar
+            const pct = ((currentKuisIdx + 1) / kuisHotsQuestions.length) * 100;
+            document.getElementById('kuisProgressLabel').textContent = `Soal ${currentKuisIdx + 1} dari ${kuisHotsQuestions.length}`;
+            document.getElementById('kuisPercentLabel').textContent = `${Math.round(pct)}%`;
+            document.getElementById('kuisProgressBar').style.width = `${pct}%`;
+
+            // Render Soal & Opsi
+            const area = document.getElementById('kuisQuestionArea');
+            const optionsHtml = qObj.options.map((opt, idx) => {
+                let cls = 'quiz-option';
+                if (isAnswered) {
+                    cls += ' disabled';
+                    if (idx === qObj.answer) cls += ' correct';
+                    else if (idx === userChoice) cls += ' wrong';
+                }
+                return `
+                    <div class="${cls}" onclick="selectKuisAnswer(${idx})">
+                        <span class="option-letter">${['A','B','C','D'][idx]}</span>
+                        <span>${opt}</span>
+                    </div>
+                `;
+            }).join('');
+
+            area.innerHTML = `
+                <div class="p-3 rounded-4 border bg-body">
+                    <div class="fw-bold mb-3" style="white-space: pre-line;">${currentKuisIdx + 1}. ${qObj.q}</div>
+                    ${optionsHtml}
+                </div>
+            `;
+
+            // Pembahasan
+            const expBox = document.getElementById('kuisExplanationBox');
+            if (isAnswered) {
+                expBox.classList.remove('d-none');
+                document.getElementById('kuisExplanationText').innerHTML =
+                    `<strong>${userChoice === qObj.answer ? '✅ Jawaban Benar!' : '❌ Kurang Tepat.'}</strong> ${qObj.explanation}`;
+            } else {
+                expBox.classList.add('d-none');
+            }
+
+            // Tombol Prev/Next/Finish
+            document.getElementById('btnPrevKuis').disabled = currentKuisIdx === 0;
+            if (currentKuisIdx === kuisHotsQuestions.length - 1) {
+                document.getElementById('btnNextKuis').classList.add('d-none');
+                document.getElementById('btnFinishKuis').classList.remove('d-none');
+            } else {
+                document.getElementById('btnNextKuis').classList.remove('d-none');
+                document.getElementById('btnFinishKuis').classList.add('d-none');
+            }
+
+            updateKuisScore();
+        }
+
+        function selectKuisAnswer(optIdx) {
+            if (appState.kuisAnswers[currentKuisIdx] !== undefined) return;
+            appState.kuisAnswers[currentKuisIdx] = optIdx;
+            updateKuisScore();
+            renderKuisQuestion();
+            saveState();
+        }
+
+        function updateKuisScore() {
+            let correct = 0;
+            kuisHotsQuestions.forEach((item, idx) => {
+                if (appState.kuisAnswers[idx] === item.answer) correct++;
+            });
+            appState.kuisScore = correct * 10;
+            document.getElementById('kuisScoreDisplay').textContent = appState.kuisScore;
+        }
+
+        function changeKuisQuestion(delta) {
+            const nextIdx = currentKuisIdx + delta;
+            if (nextIdx >= 0 && nextIdx < kuisHotsQuestions.length) {
+                currentKuisIdx = nextIdx;
+                renderKuisQuestion();
+            }
+        }
+
+        function finishKuis() {
+            clearInterval(kuisTimerInterval);
+            kuisTimerInterval = null;
+            updateKuisScore();
+            completeSection('kuis');
+
+            const resCard = document.getElementById('kuisResultCard');
+            resCard.classList.remove('d-none');
+            document.getElementById('kuisFinalScore').textContent = appState.kuisScore;
+            document.getElementById('kuisFinalMsg').textContent =
+                appState.kuisScore >= 90
+                    ? 'Spektakuler! Kemampuan analisis tingkat tinggimu (HOTS) sangat luar biasa!'
+                    : 'Kerja bagus! Kamu telah menyelesaikan tantangan kuis HOTS dan membuka Badge Penakluk HOTS.';
+
+            if (appState.kuisScore >= 90) {
+                triggerConfettiCelebration();
+            }
+            saveState();
+        }
+
+        function restartKuis() {
+            appState.kuisAnswers = {};
+            appState.kuisScore = 0;
+            currentKuisIdx = 0;
+            kuisSecondsLeft = 600;
+            document.getElementById('kuisResultCard').classList.add('d-none');
+            renderKuisQuestion();
+            startKuisTimer();
+            saveState();
+        }
+
+        /* ============================================================================
+           6. ASESMEN AKHIR (10 SOAL + PREDIKAT + KONFETI >= 90)
+           ============================================================================ */
+        let asesmenTimerInterval = null;
+        let asesmenSecondsLeft = 720; // 12 menit
+
+        function startAsesmenTimer() {
+            if (asesmenTimerInterval || appState.asesmenSubmitted) return;
+            asesmenTimerInterval = setInterval(() => {
+                if (asesmenSecondsLeft > 0) {
+                    asesmenSecondsLeft--;
+                    const m = String(Math.floor(asesmenSecondsLeft / 60)).padStart(2, '0');
+                    const s = String(asesmenSecondsLeft % 60).padStart(2, '0');
+                    document.getElementById('asesmenTimer').textContent = `${m}:${s}`;
+                } else {
+                    clearInterval(asesmenTimerInterval);
+                    submitAsesmenAkhir();
+                }
+            }, 1000);
+        }
+
+        function renderAsesmenAkhir() {
+            const container = document.getElementById('asesmenListContainer');
+            container.innerHTML = asesmenAkhirQuestions.map((item, idx) => {
+                const chosen = appState.asesmenAnswers[idx];
+                const optsHtml = item.options.map((opt, oIdx) => {
+                    let cls = 'quiz-option';
+                    if (appState.asesmenSubmitted) {
+                        cls += ' disabled';
+                        if (oIdx === item.answer) cls += ' correct';
+                        else if (oIdx === chosen) cls += ' wrong';
+                    } else if (chosen === oIdx) {
+                        cls += ' selected';
+                    }
+                    return `
+                        <div class="${cls}" onclick="pickAsesmenOption(${idx}, ${oIdx})">
+                            <span class="option-letter">${['A','B','C','D'][oIdx]}</span>
+                            <span>${opt}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-3 rounded-4 border bg-body mb-3">
+                        <div class="fw-bold mb-2" style="white-space: pre-line;">${item.q}</div>
+                        ${optsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            if (appState.asesmenSubmitted) {
+                displayAsesmenResult();
+            }
+        }
+
+        function pickAsesmenOption(qIdx, oIdx) {
+            if (appState.asesmenSubmitted) return;
+            appState.asesmenAnswers[qIdx] = oIdx;
+            renderAsesmenAkhir();
+            saveState();
+        }
+
+        function getPredikat(score) {
+            if (score >= 90) return { label: 'Sangat Baik', badgeClass: 'bg-success text-white' };
+            if (score >= 80) return { label: 'Baik', badgeClass: 'bg-primary text-white' };
+            if (score >= 70) return { label: 'Cukup', badgeClass: 'bg-warning text-dark' };
+            return { label: 'Perlu Bimbingan', badgeClass: 'bg-danger text-white' };
+        }
+
+        function submitAsesmenAkhir() {
+            const answeredTotal = Object.keys(appState.asesmenAnswers).length;
+            if (answeredTotal < asesmenAkhirQuestions.length && asesmenSecondsLeft > 0) {
+                showToast(`Masih ada ${asesmenAkhirQuestions.length - answeredTotal} soal yang belum dipilih!`);
+                return;
+            }
+
+            clearInterval(asesmenTimerInterval);
+            asesmenTimerInterval = null;
+
+            let correct = 0;
+            asesmenAkhirQuestions.forEach((item, idx) => {
+                if (appState.asesmenAnswers[idx] === item.answer) correct++;
+            });
+
+            const finalScore = correct * 10;
+            const pred = getPredikat(finalScore);
+
+            appState.asesmenScore = finalScore;
+            appState.asesmenPredikat = pred.label;
+            appState.asesmenSubmitted = true;
+
+            completeSection('asesmen');
+            renderAsesmenAkhir();
+            displayAsesmenResult();
+            syncCertificateData(true);
+            saveState();
+
+            if (finalScore >= 90) {
+                triggerConfettiCelebration();
+            }
+        }
+
+        function displayAsesmenResult() {
+            const box = document.getElementById('asesmenResultBox');
+            const pred = getPredikat(appState.asesmenScore);
+            box.classList.remove('d-none');
+            document.getElementById('asesmenStudentLabel').textContent = `${appState.studentName} • Kelas XII - Rasuna Said`;
+            document.getElementById('asesmenFinalScoreDisplay').textContent = appState.asesmenScore;
+
+            const badge = document.getElementById('asesmenPredikatBadge');
+            badge.textContent = `Predikat: ${pred.label}`;
+            badge.className = `badge fs-5 px-4 py-2 rounded-pill ${pred.badgeClass}`;
+
+            document.getElementById('asesmenFeedbackDetail').textContent =
+                appState.asesmenScore >= 90
+                    ? 'Selamat! Kamu meraih predikat SANGAT BAIK. Nilai dan predikatmu telah otomatis tersemat pada Sertifikat Hasil Belajar!'
+                    : appState.asesmenScore >= 70
+                    ? 'Hasil yang baik! Kamu sudah memahami pengelolaan data dan Python. Lanjutkan ke tahap Refleksi dan unduh sertifikatmu.'
+                    : 'Jangan berkecil hati! Pelajari kembali bagian Materi & Google Colab, lalu kamu bisa mencoba mengulang asesmen kapan saja.';
+        }
+
+        function resetAsesmenAkhir() {
+            appState.asesmenAnswers = {};
+            appState.asesmenSubmitted = false;
+            appState.asesmenScore = 0;
+            appState.asesmenPredikat = 'Belum Dinilai';
+            asesmenSecondsLeft = 720;
+            document.getElementById('asesmenResultBox').classList.add('d-none');
+            renderAsesmenAkhir();
+            startAsesmenTimer();
+            saveState();
+        }
+
+        /* ============================================================================
+           7. REFLEKSI & DOWNLOAD HASIL BELAJAR
+           ============================================================================ */
+        function loadRefleksiFields() {
+            document.getElementById('ref1').value = appState.refleksi.r1 || '';
+            document.getElementById('ref2').value = appState.refleksi.r2 || '';
+            document.getElementById('ref3').value = appState.refleksi.r3 || '';
+            document.getElementById('ref4').value = appState.refleksi.r4 || '';
+        }
+
+        function saveRefleksi() {
+            const r1 = document.getElementById('ref1').value.trim();
+            const r2 = document.getElementById('ref2').value.trim();
+            const r3 = document.getElementById('ref3').value.trim();
+            const r4 = document.getElementById('ref4').value.trim();
+
+            appState.refleksi = { r1, r2, r3, r4 };
+            if (r1 && r2 && r3 && r4) {
+                completeSection('refleksi');
+                document.getElementById('refleksiSaveMsg').innerHTML = '<span class="text-success fw-bold">✅ Refleksi lengkap berhasil disimpan!</span>';
+                showToast('Refleksi pembelajaran tersimpan! 💭');
+            } else {
+                saveState();
+                showToast('Sebagian refleksi tersimpan. Lengkapi 4 kolom untuk menandai selesai!');
+            }
+        }
+
+        function downloadLearningReport() {
+            saveRefleksi();
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const reportContent = `
+====================================================================
+LAPORAN HASIL BELAJAR MANDIRI - INFORMATIKA KELAS XII
+SMA KHALIFAH BOARDING SCHOOL
+====================================================================
+Nama Peserta Didik : ${appState.studentName}
+Kelas              : Kelas XII - Rasuna Said
+Materi             : Analisis Data - Pengelolaan Data (Supervised, Unsupervised & Google Colab)
+Tanggal            : ${today}
+Guru Informatika   : Muhammad Irpan, S.Kom
+
+--------------------------------------------------------------------
+RINGKASAN CAPAIAN & SKOR
+--------------------------------------------------------------------
+- Skor Asesmen Awal (Diagnostik) : ${appState.diagScore} / 100
+- Skor Kuis Interaktif HOTS      : ${appState.kuisScore} / 100
+- Nilai Asesmen Akhir            : ${appState.asesmenScore} / 100
+- Predikat Akhir                 : ${appState.asesmenPredikat}
+
+--------------------------------------------------------------------
+CATATAN REFLEKSI PESERTA DIDIK
+--------------------------------------------------------------------
+1. Saya sudah memahami:
+   ${appState.refleksi.r1 || '-'}
+
+2. Hal yang paling menarik adalah:
+   ${appState.refleksi.r2 || '-'}
+
+3. Hal yang masih membingungkan adalah:
+   ${appState.refleksi.r3 || '-'}
+
+4. Rencana saya setelah belajar materi ini adalah:
+   ${appState.refleksi.r4 || '-'}
+====================================================================
+            `.trim();
+
+            const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Hasil_Belajar_Informatika_${appState.studentName.replace(/\s+/g, '_')}.txt`;
+            link.click();
+            showToast('File Hasil Belajar berhasil diunduh! 📥');
+        }
+
+        /* ============================================================================
+           8. SERTIFIKAT OTOMATIS & UNDUH PDF
+           ============================================================================ */
+        function syncCertificateData(fromState = false) {
+            const inputName = document.getElementById('certInputName');
+            const inputDate = document.getElementById('certInputDate');
+
+            if (fromState) {
+                inputName.value = appState.studentName;
+                if (!inputDate.value) {
+                    inputDate.value = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                }
+            } else {
+                if (inputName.value.trim()) {
+                    appState.studentName = inputName.value.trim();
+                    saveState();
+                }
+            }
+
+            document.getElementById('certDisplayName').textContent = inputName.value.trim() || appState.studentName;
+            document.getElementById('certDisplayScore').textContent = appState.asesmenScore;
+            document.getElementById('certDisplayPredikat').textContent = appState.asesmenPredikat;
+            document.getElementById('certDisplayDate').textContent = inputDate.value || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function downloadCertificatePDF() {
+            syncCertificateData();
+            const element = document.getElementById('certificate-printable');
+            const filename = `Sertifikat_Informatika_${appState.studentName.replace(/\s+/g, '_')}.pdf`;
+
+            if (typeof html2pdf !== 'undefined') {
+                showToast('Menyiapkan file PDF sertifikat berkualitas tinggi... ⏳');
+                const opt = {
+                    margin: 0.3,
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+                };
+                html2pdf().set(opt).from(element).save().then(() => {
+                    showToast('Sertifikat PDF berhasil diunduh! 🎓');
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        /* ============================================================================
+           FITUR TAMBAHAN: MUSIK LATAR WEB AUDIO API, TEMA, KONFETI, COPY, RESET
+           ============================================================================ */
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicLoopTimer = null;
+
+        function toggleBackgroundMusic() {
+            const btn = document.getElementById('btnMusicToggle');
+            const icon = document.getElementById('musicIcon');
+
+            if (!isMusicPlaying) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                isMusicPlaying = true;
+                btn.classList.add('active-audio');
+                icon.className = 'bi bi-volume-up-fill';
+                playAmbientMelody();
+                showToast('Musik latar belajar aktif 🎵');
+            } else {
+                isMusicPlaying = false;
+                clearTimeout(musicLoopTimer);
+                btn.classList.remove('active-audio');
+                icon.className = 'bi bi-volume-mute-fill';
+                showToast('Musik latar dimatikan 🔇');
+            }
+        }
+
+        function playAmbientMelody() {
+            if (!isMusicPlaying || !audioCtx) return;
+            // Nada pentatonik lembut menenangkan untuk fokus belajar
+            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            const freq = notes[Math.floor(Math.random() * notes.length)];
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 2.3);
+
+            musicLoopTimer = setTimeout(playAmbientMelody, 1800);
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+            saveState();
+        }
+
+        function triggerConfettiCelebration() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 110,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#15D8B3', '#49A4BB', '#2E6FA0', '#F97316', '#A855F7']
+                });
+            }
+        }
+
+        function copyCodeBlock(elementId) {
+            const codeText = document.getElementById(elementId).innerText;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = codeText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Kode Python berhasil disalin! Siap ditempel ke Google Colab 📋');
+        }
+
+        function saveStudentProfile() {
+            const val = document.getElementById('modalStudentInput').value.trim();
+            if (val) {
+                appState.studentName = val;
+                saveState();
+                syncCertificateData(true);
+                showToast(`Halo, ${val}! Selamat belajar 🚀`);
+            }
+        }
+
+        function confirmResetAll() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            initAllViews();
+            navigateTo('home');
+            showToast('Seluruh progress belajar telah diulang dari awal 🔄');
+        }
+
+        function showToast(msg) {
+            document.getElementById('toastMessage').textContent = msg;
+            const toastEl = document.getElementById('liveToast');
+            const toast = new bootstrap.Toast(toastEl, { delay: 2800 });
+            toast.show();
+        }
+
+        /* ============================================================================
+           INISIALISASI SAAT HALAMAN DIMUAT
+           ============================================================================ */
+        function initAllViews() {
+            document.getElementById('modalStudentInput').value = appState.studentName;
+            document.getElementById('apersepsiAns1').value = appState.apersepsiAns.q1 || '';
+            document.getElementById('apersepsiAns2').value = appState.apersepsiAns.q2 || '';
+
+            renderDiagnostik();
+            initSimulasi();
+            renderKuisQuestion();
+            renderAsesmenAkhir();
+            loadRefleksiFields();
+            syncCertificateData(true);
+            updateGlobalUI();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initAllViews();
+        });
+    </script>
+</body>
+</html>
